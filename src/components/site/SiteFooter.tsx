@@ -94,7 +94,7 @@ export function SiteFooter() {
           <div>
             <Heading>Delivery</Heading>
             <ul className="mt-3 space-y-2 text-[15px] text-ink-foreground/80">
-              <li>Nakuru town: within 15 km of the yard</li>
+              <li>Nakuru town: local delivery</li>
               <li>Elsewhere: by arrangement</li>
               <li>Or collect from our yard</li>
             </ul>

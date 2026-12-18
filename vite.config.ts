@@ -6,7 +6,21 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// On Vercel, images uploaded through Lovable (src/assets/*.asset.json → /__l5e/...)
+// aren't in the build, so proxy them from the live Lovable-hosted site.
+// Only applied on Vercel builds; Lovable's own builds are unchanged.
+const vercelNitro = process.env.VERCEL
+  ? {
+      nitro: {
+        routeRules: {
+          "/__l5e/**": { proxy: "https://midriftconcreteworks.com/__l5e/**" },
+        },
+      },
+    }
+  : {};
+
 export default defineConfig({
+  ...vercelNitro,
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
