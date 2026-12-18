@@ -40,7 +40,7 @@ export function LocationPicker({
 
       const icon = L.divIcon({
         className: "",
-        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#e2571f;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35)"></div>`,
+        html: `<div style="width:18px;height:18px;border-radius:9999px;background:#f2b13a;border:3px solid #121c24;box-shadow:0 4px 12px rgba(0,0,0,.35)"></div>`,
         iconSize: [18, 18],
         iconAnchor: [9, 9],
       });
@@ -75,7 +75,7 @@ export function LocationPicker({
       ref={el}
       role="application"
       aria-label="Map — tap or click to place your delivery location pin"
-      className="h-64 w-full overflow-hidden rounded-2xl border border-hairline"
+      className="h-64 w-full overflow-hidden rounded-[4px] border border-hairline bg-concrete"
     />
   );
 }

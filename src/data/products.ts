@@ -105,20 +105,53 @@ const photoSlots = (name: string, count = 2): PhotoSlot[] =>
 
 const spec = (labels: string[]) => labels.map((label) => ({ label, value: TBC }));
 
-const baseFaqs = (name: string) => [
-  {
-    q: `What is the minimum order for ${name.toLowerCase()}?`,
-    a: "Minimum order quantities depend on the variant and delivery location. Send us your requirement and our team will confirm.",
-  },
-  {
-    q: "Can Midrift produce custom sizes or finishes?",
-    a: "Yes. We manufacture to project specification, including custom moulds and bulk production runs for contractors and developers.",
-  },
-  {
-    q: "Do you deliver to site?",
-    a: "Yes. We arrange trucking and scheduled site delivery. Delivery areas and charges are confirmed at quotation stage.",
-  },
-];
+/** "a, b and c" — joins a short list the way a person would say it. */
+const sayList = (items: string[]) =>
+  items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** Sizes that state a real dimension (e.g. "600mm"), not a placeholder like "Multiple sizes". */
+export const statedSizes = (sizes: string[]) => sizes.filter((s) => /\d/.test(s));
+
+/**
+ * FAQs per product. Every answer is built only from facts already in this file
+ * (applications, variants, sizes) or from the site's existing delivery and
+ * custom-production statements, so each product page answers its own questions.
+ */
+const productFaqs = (name: string, applications: string[], variants: string[], sizes: string[]) => {
+  const realSizes = statedSizes(sizes);
+  const lastWord = (name.split(" – ")[0] ?? name).trim().split(/\s+/).pop() ?? "";
+  const verb = /s$/i.test(lastWord) ? "are" : "is";
+  const madeToSpec = sizes.some((s) => /project specification/i.test(s));
+  return [
+    {
+      q: `What ${verb} ${name} used for?`,
+      a: `${name} ${verb} used for ${sayList(applications.map(lowerFirst))}. Tell us what you are building and we will confirm the right unit for the job.`,
+    },
+    realSizes.length
+      ? {
+          q: `What sizes do you make ${name} in?`,
+          a: `Standard sizes are ${sayList(realSizes)}.${madeToSpec ? " Other sizes are made to project specification." : ""} Exact dimensions are confirmed in writing with your quotation.`,
+        }
+      : {
+          q: `Which options are available for ${name}?`,
+          a: `${name} ${verb} available as ${sayList(variants.map(lowerFirst))}. Sizes, strength and finish are confirmed in writing with your quotation.`,
+        },
+    {
+      q: `What is the minimum order for ${name}?`,
+      a: "Minimum order quantities depend on the variant and delivery location. Send us your requirement and our team will confirm.",
+    },
+    {
+      q: `Can Midrift make ${name} in a custom size or finish?`,
+      a: "Yes. We manufacture to project specification, including custom moulds and bulk production runs for contractors and developers.",
+    },
+    {
+      q: `Do you deliver ${name} to site?`,
+      a: "Yes. We arrange trucking and scheduled site delivery. Delivery areas and charges are confirmed at quotation stage. You can also collect from our yard on Old Nairobi Road, Nakuru.",
+    },
+  ];
+};
 
 const paveSpecs = ["Thickness", "Compressive strength", "Coverage per m²", "Colour options", "Surface finish"];
 const blockSpecs = ["Nominal size", "Compressive strength", "Weight per unit", "Units per m²", "Finish"];
@@ -146,7 +179,7 @@ const p = (
   variants,
   sizes,
   specs: spec(specLabels),
-  faqs: baseFaqs(name),
+  faqs: productFaqs(name, applications, variants, sizes),
 });
 
 const paver = (slug: string, name: string, summary: string, description: string, image?: string) => {
@@ -389,3 +422,159 @@ export const getProduct = (categorySlug: string, productSlug: string) =>
 
 export const relatedProducts = (product: Product, limit = 3) =>
   (getCategory(product.category)?.products ?? []).filter((x) => x.slug !== product.slug).slice(0, limit);
+
+/* ------------------------------------------------------------------ */
+/* SEO and display helpers (text only — no product facts live here).  */
+/* ------------------------------------------------------------------ */
+
+export const SITE_URL = "https://midriftconcreteworks.com";
+
+/** Absolute URL for og:image, canonical and JSON-LD (asset paths start with "/"). */
+export const absoluteUrl = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`);
+
+export const TITLE_MAX = 60;
+export const DESCRIPTION_MAX = 155;
+
+/** Titles and meta descriptions for the family pages (copy plan 5.2). */
+export const categorySeo: Record<string, { title: string; description: string }> = {
+  "t-beam": {
+    title: "Precast T-Beams in Nakuru for Suspended Slabs | Midrift",
+    description:
+      "Precast T-beams for suspended floors and roof slabs, made in Nakuru. Use with hollow pot or filler blocks. Get a written quote and site delivery.",
+  },
+  cabro: {
+    title: "Cabro Paving Blocks in Nakuru | Midrift Concrete",
+    description:
+      "14 cabro profiles made in Nakuru: standard interlocking, Meera & Heera, Hexagon, Uni, Arrow and custom. For driveways, yards and estate roads.",
+  },
+  "concrete-blocks": {
+    title: "Concrete Blocks in Nakuru: Hollow, Solid | Midrift",
+    description:
+      "Hollow, solid, interlocking and hollow pot concrete blocks made in Nakuru, plus balustrades, fence posts and tiles. Written quotes, site delivery.",
+  },
+  "paving-slabs": {
+    title: "Concrete Paving Slabs in Nakuru | Midrift",
+    description:
+      "Concrete paving slabs for walkways, terraces and courtyards, made in Nakuru to an even thickness for level laying. Get a written quote.",
+  },
+  "ventilation-blocks": {
+    title: "Ventilation Blocks in Nakuru | Midrift Concrete",
+    description:
+      "Smooth, grill, netted and louver ventilation blocks, plus custom patterns from bespoke moulds. Made in Nakuru. Get a price on WhatsApp.",
+  },
+  "road-concrete": {
+    title: "Precast Culverts and Road Kerbs in Nakuru | Midrift",
+    description:
+      "Precast culverts (300, 600, 900mm), road culverts, shallow drains, kerbs and road reserve boundary markers. Made in Nakuru for civil works.",
+  },
+  "building-infrastructure": {
+    title: "Precast Coping, Sills and Waffle Units | Midrift",
+    description:
+      "Wall coping, pillar coping, window sills, waffle slab units and precast double sinks, made in our Nakuru yard. Get a written quote.",
+  },
+  "custom-precast": {
+    title: "Custom Precast Concrete in Nakuru | Midrift",
+    description:
+      "Precast units made to your drawing. We develop the mould, agree the specification and run production to your programme in Nakuru.",
+  },
+};
+
+/** Hand-written snippets for the highest-intent products (copy plan 5.2). */
+const productSeoOverrides: Record<string, { title: string; description: string }> = {
+  culverts: {
+    title: "Precast Culverts in Nakuru: 300, 600, 900mm | Midrift",
+    description:
+      "Precast concrete culverts in 300mm, 600mm and 900mm, plus box and circular units, made in Nakuru. Written quotes and site delivery.",
+  },
+  "hollow-blocks": {
+    title: "Hollow Concrete Blocks in Nakuru | Midrift",
+    description:
+      "Hollow concrete blocks for external, internal and boundary walls, made in Nakuru. Lighter walls with cores for services. Get a written price.",
+  },
+  "hollow-pot-blocks": {
+    title: "Hollow Pot Blocks in Nakuru | Midrift",
+    description:
+      "Hollow pot blocks for suspended slabs, made in Nakuru. Use with our precast T-beams to cut concrete volume and slab weight. Get a quote.",
+  },
+  "normal-cabro-blocks": {
+    title: "Standard Interlocking Cabro in Nakuru | Midrift",
+    description:
+      "Standard interlocking cabro for driveways, yards and estate roads, made in Nakuru. Grey or coloured. Get a written price with delivery.",
+  },
+  "concrete-posts": {
+    title: "Precast Concrete Fence Posts in Nakuru | Midrift",
+    description:
+      "Precast concrete fence posts for fence lines, farms and perimeter security, made in Nakuru. A long-life alternative to timber posts.",
+  },
+  "ballostad-3ft": {
+    title: "Concrete Balustrade 3 ft in Nakuru | Midrift",
+    description:
+      "Precast concrete balustrades at 3 ft for roof edges, terraces and boundary features. Also in 1.5 ft and 2 ft. Made in Nakuru.",
+  },
+  "road-kerbs": {
+    title: "Precast Road Kerbs in Nakuru | Midrift",
+    description:
+      "Precast road kerbs for carriageway edges, parking bays and walkways, made in Nakuru. Standard and half-battered. Get a written quote.",
+  },
+};
+
+/** Title rule: "{name} in Nakuru | Midrift", then shorter fallbacks, always ≤ 60 characters. */
+export const productTitle = (product: Pick<Product, "slug" | "name">) => {
+  const override = productSeoOverrides[product.slug];
+  if (override) return override.title;
+  const options = [
+    `${product.name} in Nakuru | Midrift`,
+    `${product.name} | Midrift Concrete`,
+    `${product.name} | Midrift`,
+  ];
+  return options.find((t) => t.length <= TITLE_MAX) ?? options[2]!.slice(0, TITLE_MAX);
+};
+
+/** Trim at a word boundary so the text fits within `max` characters (adds a full stop). */
+const trimToWords = (text: string, max: number) => {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${cut.slice(0, lastSpace > 0 ? lastSpace : cut.length).replace(/[,;:\s.]+$/, "")}…`;
+};
+
+/** Meta rule: "{summary} Made in Nakuru by Midrift Concrete Works. Get a written quote with delivery." ≤ 155. */
+export const productDescription = (product: Pick<Product, "slug" | "summary">) => {
+  const override = productSeoOverrides[product.slug];
+  if (override) return override.description;
+  const summary = product.summary.trim().replace(/\.?$/, ".");
+  const suffixes = [
+    " Made in Nakuru by Midrift Concrete Works. Get a written quote with delivery.",
+    " Made in Nakuru by Midrift. Get a written quote with delivery.",
+    " Made in Nakuru. Get a written quote with delivery.",
+  ];
+  for (const suffix of suffixes) {
+    if (summary.length + suffix.length <= DESCRIPTION_MAX) return summary + suffix;
+  }
+  const suffix = suffixes[2]!;
+  return trimToWords(summary, DESCRIPTION_MAX - suffix.length) + suffix;
+};
+
+/** Spec rows that hold a real value. Rows still reading "Specification to be confirmed" are left out. */
+export const publishedSpecs = (product: Pick<Product, "name" | "specs" | "sizes">) => {
+  const rows = product.specs.filter((s) => s.value.trim() && s.value !== TBC);
+  const sizes = statedSizes(product.sizes);
+  if (sizes.length && !rows.some((r) => /size/i.test(r.label))) {
+    rows.unshift({ label: "Standard sizes", value: sizes.join(" · ") });
+  }
+  const height = product.name.match(/(\d+(?:\.\d+)?)\s?ft\b/i);
+  if (height && !rows.some((r) => /height/i.test(r.label))) {
+    rows.unshift({ label: "Height", value: `${height[1]} ft` });
+  }
+  return rows;
+};
+
+/** True when some spec rows are still unconfirmed and hidden from the page. */
+export const hasUnconfirmedSpecs = (product: Pick<Product, "specs">) => product.specs.some((s) => s.value === TBC);
+
+/** Descriptive alt text from the photo note already in the data. */
+export const photoAlt = (name: string, note?: string) => {
+  if (!note) return `${name} made by Midrift Concrete Works in Nakuru`;
+  const clean = note.replace(/\.$/, "");
+  return clean.toLowerCase().includes(name.toLowerCase().split(/[\s–-]+/)[0] ?? "") ? clean : `${name}: ${clean}`;
+};

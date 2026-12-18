@@ -1,15 +1,39 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { MessageCircle, Mail, Phone, MapPin, Star } from "lucide-react";
+import { ArrowRight, Mail, Phone, MapPin, Star, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { whatsappLink, emailLink, site } from "@/data/site";
+import { whatsappLink, emailLink, productEmailLink, site } from "@/data/site";
+import { TBC } from "@/data/products";
+import { track } from "@/lib/analytics";
 import { useQuote } from "./QuoteProvider";
+import { WhatsAppIcon } from "./SocialIcons";
 import { Parallax } from "@/components/motion/Parallax";
 
-export function Container({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-[1400px] px-5 md:px-10", className)}>{children}</div>;
+/* ── Shared button looks (inspiration.md 3.3–3.4: 4px radius, 15px 600, sentence case) ── */
+
+const btnBase =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 text-[15px] font-semibold transition-[background-color,border-color,color,filter,transform] duration-150 active:scale-[0.98]";
+
+/** Secondary outline button, light or dark surface. */
+function outline(dark?: boolean) {
+  return cn(
+    btnBase,
+    "border",
+    dark
+      ? "border-hairline-invert text-ink-foreground hover:bg-ink-foreground/10"
+      : "border-input bg-card text-foreground hover:bg-concrete",
+  );
 }
 
+export function Container({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8", className)}>
+      {children}
+    </div>
+  );
+}
+
+/** Section padding: phone 56px, tablet 72px, desktop 112px. */
 export function Section({
   children,
   className,
@@ -24,7 +48,8 @@ export function Section({
   return (
     <section
       id={id}
-      className={cn("py-20 md:py-28", dark && "bg-ink text-ink-foreground", className)}
+      data-surface={dark ? "dark" : undefined}
+      className={cn("py-14 sm:py-[72px] lg:py-28", dark && "bg-ink text-ink-foreground", className)}
     >
       <Container>{children}</Container>
     </section>
@@ -44,9 +69,9 @@ export function SectionHead({
 }) {
   return (
     <div className={cn("max-w-3xl", className)}>
-      {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
+      {eyebrow && <p className="eyebrow mb-3 text-muted-foreground">{eyebrow}</p>}
       <h2 className="display-2">{title}</h2>
-      {lead && <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">{lead}</p>}
+      {lead && <p className="lead measure mt-4 text-muted-foreground">{lead}</p>}
     </div>
   );
 }
@@ -65,29 +90,37 @@ export function PageHero({
   imageAlt?: string | undefined;
 }) {
   return (
-    <section className="relative overflow-hidden bg-ink text-ink-foreground">
+    <section data-surface="dark" className="relative overflow-hidden bg-ink text-ink-foreground">
       {image && (
         <Parallax className="absolute inset-0" distance={16}>
+          {/* Decorative backdrop under a strong ink scrim; the title says what the page is. */}
           <img
             src={image}
-            alt={imageAlt ?? title}
-            loading="lazy"
+            alt={imageAlt ?? ""}
+            loading="eager"
+            fetchPriority="high"
             decoding="async"
-            className="size-full scale-[1.08] object-cover opacity-25"
+            className="size-full scale-[1.04] object-cover opacity-25"
           />
         </Parallax>
       )}
-      <Container className="relative py-20 md:py-32">
+      <Container className="relative py-14 sm:py-20 lg:py-28">
         <p className="eyebrow text-accent">{eyebrow}</p>
-        <h1 className="mt-5 max-w-4xl display-1">{title}</h1>
-        {lead && <p className="mt-7 max-w-2xl text-base leading-relaxed text-ink-foreground/70 md:text-lg">{lead}</p>}
-        <div className="mt-9 flex flex-wrap gap-3">
+        <h1 className="display-1 mt-4 max-w-4xl">{title}</h1>
+        {lead && <p className="lead measure mt-5 text-ink-foreground/85">{lead}</p>}
+        <div className="mt-8 flex flex-wrap gap-3">
           <QuoteCTA />
           <WhatsAppCTA dark />
-          <EmailCTA dark />
-          <MapCTA dark />
-          <ReviewsCTA dark />
         </div>
+        <p className="mt-4 text-[15px] text-ink-foreground/80">
+          Or call{" "}
+          <a
+            href={site.phoneHref}
+            className="font-semibold text-ink-foreground underline underline-offset-4 tnum"
+          >
+            {site.phone}
+          </a>
+        </p>
       </Container>
     </section>
   );
@@ -97,183 +130,175 @@ export function AccentLink({ to, children }: { to: string; children: ReactNode }
   return (
     <Link
       to={to}
-      className="group inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-accent"
+      className="group inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-accent-ink underline-offset-4 hover:underline"
     >
       {children}
-      <span className="transition-transform group-hover:translate-x-1">→</span>
+      <ArrowRight
+        className="size-4 transition-transform duration-150 group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
     </Link>
   );
 }
 
-export function QuoteCTA({ label = "Request a Quote", product }: { label?: string; product?: string }) {
+/** Opens the shared written-quote form (QuoteDialog). */
+export function QuoteCTA({
+  label = "Request a written quote",
+  product,
+}: {
+  label?: string;
+  product?: string;
+}) {
   const { openQuote } = useQuote();
   return (
     <button
       type="button"
+      aria-haspopup="dialog"
       onClick={() => openQuote({ ...(product ? { product } : {}) })}
-      aria-label={`${label} — opens the Midrift quote request form`}
-      className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] text-accent-foreground transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-16px_color-mix(in_oklab,var(--accent-raw)_85%,transparent)] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className={cn(btnBase, "bg-accent text-accent-foreground hover:brightness-105")}
     >
+      <FileText className="size-5" aria-hidden="true" />
       {label}
     </button>
   );
 }
 
-export function WhatsAppCTA({ product, dark }: { product?: string; message?: string; dark?: boolean }) {
-  const { openQuote } = useQuote();
+function defaultWhatsAppMessage(product?: string) {
+  return `Hello Midrift, I would like a price for ${product ?? "precast concrete products"}. Product, quantity and site location:`;
+}
+
+/** Opens WhatsApp with a pre-filled message naming the product (copy.md 3.1 #1). */
+export function WhatsAppCTA({
+  product,
+  message,
+  dark,
+  label = "Get a price on WhatsApp",
+}: {
+  product?: string;
+  message?: string;
+  dark?: boolean;
+  label?: string;
+}) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <button
-      type="button"
-      onClick={() => openQuote({ ...(product ? { product } : {}) })}
+    <a
+      href={whatsappLink(message ?? defaultWhatsAppMessage(product))}
+      target="_blank"
+      rel="noreferrer"
       data-cta-zone="whatsapp"
-      aria-label="Get a quote on WhatsApp — opens the quote form, then a pre-filled WhatsApp chat"
-      className={cn(
-        "wa-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        dark && "ring-1 ring-white/20",
-      )}
+      onClick={() =>
+        track("whatsapp_sales_clicked", {
+          placement: "cta",
+          source_page: pathname,
+          product: product ?? "none",
+        })
+      }
+      className={cn(btnBase, "wa-btn", dark && "border-transparent")}
     >
-      <MessageCircle className="size-4" aria-hidden="true" /> Get a Quote on WhatsApp
-    </button>
+      <WhatsAppIcon />
+      {label}
+    </a>
   );
 }
 
-/** Full-width, high-contrast WhatsApp callout for use inside page sections. */
+/** Full-width WhatsApp callout for use inside page sections. */
 export function WhatsAppBanner({
-  title = "Get a price on WhatsApp in minutes",
-  lead = "Send the product, quantity and delivery town — our sales team replies with pricing and lead time.",
+  title = "Get a price on WhatsApp",
+  lead = "Send the product, quantity and site location. Our sales team replies with price and lead time.",
   message,
 }: {
   title?: string;
   lead?: string;
   message?: string;
 }) {
-  const { openQuote } = useQuote();
   return (
-    <div className="wa-callout flex flex-col gap-6 rounded-[32px] p-7 md:flex-row md:items-center md:justify-between md:p-9">
+    <div className="wa-callout flex flex-col gap-5 rounded-md p-6 md:flex-row md:items-center md:justify-between md:p-8">
       <div className="max-w-xl">
-        <h3 className="font-display text-2xl tracking-tight">{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{lead}</p>
+        <h3 className="display-3">{title}</h3>
+        <p className="mt-2 text-[15px] text-muted-foreground">{lead}</p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={() => openQuote({})}
-          data-cta-zone="whatsapp-banner"
-          aria-label="Talk to Midrift sales on WhatsApp — opens the quote form"
-          className="wa-btn flex min-h-11 items-center justify-center gap-2 rounded-full px-7 py-4 text-[14px] font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-        >
-          <MessageCircle className="size-5" aria-hidden="true" /> Talk to Sales on WhatsApp
-        </button>
-        <a
-          href={site.whatsappCatalog}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Browse the Midrift WhatsApp product catalogue"
-          className="ios-glass flex min-h-11 items-center justify-center gap-2 rounded-full px-7 py-4 text-[14px] font-bold tracking-tight transition-transform duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95"
-        >
-          <MessageCircle className="size-5 text-accent" aria-hidden="true" /> WhatsApp catalogue
+        <WhatsAppCTA label="Chat to sales on WhatsApp" {...(message ? { message } : {})} />
+        <a href={site.whatsappCatalog} target="_blank" rel="noreferrer" className={outline()}>
+          <WhatsAppIcon className="text-whatsapp" /> WhatsApp catalogue
         </a>
       </div>
     </div>
   );
 }
 
-/** Starts the same quote workflow, finishing in a pre-filled email draft. */
-export function EmailCTA({ product, dark }: { product?: string; subject?: string; dark?: boolean }) {
-  const { openQuote } = useQuote();
+/** Opens a pre-filled email to sales (mailto). */
+export function EmailCTA({
+  product,
+  subject,
+  dark,
+}: {
+  product?: string;
+  subject?: string;
+  dark?: boolean;
+}) {
+  const href = product ? productEmailLink(product) : emailLink(subject);
   return (
-    <button
-      type="button"
-      onClick={() => openQuote({ ...(product ? { product } : {}) })}
-      aria-label="Email sales — opens the quote form, then a pre-filled email to the Midrift sales team"
-      className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        dark
-          ? "border-hairline-invert text-ink-foreground hover:bg-ink-foreground/10"
-          : "border-hairline text-foreground hover:border-accent hover:text-accent",
-      )}
+    <a
+      href={href}
+      onClick={() => track("email_sales_clicked", { placement: "cta" })}
+      className={outline(dark)}
     >
-      <Mail className="size-4" aria-hidden="true" /> Email Sales
-    </button>
+      <Mail className="size-5" aria-hidden="true" /> Email sales
+    </a>
   );
 }
 
-/** Opens the yard location in the Google Maps app. */
+/** Opens the yard location in Google Maps. */
 export function MapCTA({ dark }: { dark?: boolean }) {
   return (
-    <a
-      href={site.mapsUrl}
-      target="_blank"
-      rel="noreferrer"
-      aria-label="Open our yard location in Google Maps"
-      className={cn(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-out hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-95",
-        dark
-          ? "border-hairline-invert text-ink-foreground hover:bg-ink-foreground/10"
-          : "border-hairline text-foreground hover:border-accent hover:text-accent",
-      )}
-    >
-      <MapPin className="size-4" /> Google Map
+    <a href={site.mapsUrl} target="_blank" rel="noreferrer" className={outline(dark)}>
+      <MapPin className="size-5" aria-hidden="true" /> Get directions
     </a>
   );
 }
 
-/** Opens the Google Business reviews tab for the yard. */
+/** Opens the Google reviews for the yard. */
 export function ReviewsCTA({ dark }: { dark?: boolean }) {
   return (
-    <a
-      href={site.reviewsUrl}
-      target="_blank"
-      rel="noreferrer"
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full border px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-95",
-        dark
-          ? "border-hairline-invert text-ink-foreground hover:bg-ink-foreground/10"
-          : "border-hairline text-foreground hover:border-accent hover:text-accent",
-      )}
-    >
-      <Star className="size-4" /> View Reviews
+    <a href={site.reviewsUrl} target="_blank" rel="noreferrer" className={outline(dark)}>
+      <Star className="size-5" aria-hidden="true" /> Read our Google reviews
     </a>
   );
 }
 
-/** Opens the phone dialler directly. */
+/** Opens the phone dialler on the sales line. */
 export function CallCTA({ dark }: { dark?: boolean }) {
   return (
     <a
       href={site.phoneHref}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-full border px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] transition-all duration-300 ease-out hover:-translate-y-0.5",
-        dark
-          ? "border-hairline-invert text-ink-foreground hover:bg-ink-foreground/10"
-          : "border-hairline text-foreground hover:border-accent hover:text-accent",
-      )}
+      onClick={() => track("call_clicked", { placement: "cta" })}
+      aria-label={`Call sales on ${site.phone}`}
+      className={cn(outline(dark), "tnum")}
     >
-      <Phone className="size-4" /> {site.phone}
+      <Phone className="size-5" aria-hidden="true" /> {site.phone}
     </a>
   );
 }
 
 export function CTABand({
   title = "Tell us what you're building.",
-  lead = "Send your product, quantity and delivery location. Our team responds with a written quotation.",
+  lead = "Send your product, quantity and site location. We reply with a written quotation.",
 }: {
   title?: string;
   lead?: string;
 }) {
   return (
     <section className="border-y border-hairline bg-concrete">
-      <Container className="flex flex-col gap-8 py-16 md:flex-row md:items-end md:justify-between md:py-20">
+      <Container className="flex flex-col gap-6 py-14 sm:py-[72px] lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
           <h2 className="display-2">{title}</h2>
-          <p className="mt-4 text-muted-foreground">{lead}</p>
+          <p className="mt-3 text-muted-foreground">{lead}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <QuoteCTA />
           <WhatsAppCTA />
+          <QuoteCTA />
           <CallCTA />
-          <MapCTA />
-          <ReviewsCTA />
         </div>
       </Container>
     </section>
@@ -287,53 +312,46 @@ export function Gallery({ images, alt }: { images: string[]; alt: string }) {
       {images.map((src, i) => (
         <figure
           key={src + i}
-          className={cn("hover-lift overflow-hidden rounded-2xl bg-concrete", i === 0 && "sm:col-span-2")}
-        >
-          {i === 0 ? (
-            <Parallax className="aspect-16/9 w-full" distance={14}>
-              <img
-                src={src}
-                alt={`${alt} — image ${i + 1}`}
-                loading="lazy"
-                decoding="async"
-                className="size-full scale-[1.06] object-cover"
-              />
-            </Parallax>
-          ) : (
-            <div className="media-zoom">
-              <img
-                src={src}
-                alt={`${alt} — image ${i + 1}`}
-                loading="lazy"
-                decoding="async"
-                className="aspect-4/3 w-full object-cover"
-              />
-            </div>
+          className={cn(
+            "overflow-hidden rounded-md border border-hairline bg-concrete",
+            i === 0 && "sm:col-span-2",
           )}
-          <figcaption className="flex flex-wrap items-center gap-3 border-t border-hairline bg-background px-5 py-4">
-            <QuoteCTA label="Request a Quote" product={alt} />
-            <WhatsAppCTA product={alt} />
-            <EmailCTA product={alt} />
-          </figcaption>
+        >
+          <div className="media-zoom">
+            <img
+              src={src}
+              alt={`${alt}, photo ${i + 1}`}
+              loading="lazy"
+              decoding="async"
+              className={cn("w-full object-cover", i === 0 ? "aspect-16/9" : "aspect-4/3")}
+            />
+          </div>
         </figure>
       ))}
     </div>
   );
 }
 
+/** Key–value spec rows. Rows still marked "to be confirmed" are hidden; nothing renders if none remain. */
 export function SpecTable({ rows }: { rows: { label: string; value: string }[] }) {
+  const shown = rows.filter((r) => r.value.trim() && r.value !== TBC);
+  if (!shown.length) return null;
   return (
     <dl className="divide-y divide-hairline border-y border-hairline">
-      {rows.map((r) => (
-        <div key={r.label} className="flex flex-wrap items-baseline justify-between gap-2 py-4">
-          <dt className="text-sm font-semibold">{r.label}</dt>
-          <dd className="font-mono text-xs uppercase tracking-wide text-muted-foreground">{r.value}</dd>
+      {shown.map((r) => (
+        <div
+          key={r.label}
+          className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3.5"
+        >
+          <dt className="text-[15px] font-semibold">{r.label}</dt>
+          <dd className="spec-label text-muted-foreground">{r.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/** Photo grid; slots without a real photo are hidden rather than shown as placeholders. */
 export function PhotoSlots({
   slots,
   title = "Product photography",
@@ -341,35 +359,29 @@ export function PhotoSlots({
   slots: { label: string; note: string; image?: string; cta: { label: string; message: string } }[];
   title?: string;
 }) {
-  if (!slots?.length) return null;
+  const withPhotos = (slots ?? []).filter((s) => s.image);
+  if (!withPhotos.length) return null;
   return (
     <div>
-      <p className="eyebrow">{title}</p>
-      <div className="mt-8 grid gap-6 sm:grid-cols-2">
-        {slots.map((s) => (
+      <p className="eyebrow text-muted-foreground">{title}</p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        {withPhotos.map((s) => (
           <figure
             key={s.label}
-            className={`hover-lift flex flex-col overflow-hidden rounded-3xl border bg-concrete ${
-              s.image ? "border-hairline" : "border-dashed border-hairline"
-            }`}
+            className="flex flex-col overflow-hidden rounded-md border border-hairline bg-card"
           >
-            {s.image ? (
+            <div className="media-zoom">
               <img
                 src={s.image}
-                alt={s.label}
+                alt={s.note || s.label}
                 loading="lazy"
                 decoding="async"
                 className="aspect-4/3 w-full object-cover"
               />
-            ) : (
-              <div className="flex aspect-4/3 w-full flex-col items-center justify-center gap-2 px-6 text-center">
-                <span className="font-display text-lg tracking-tight">{s.label}</span>
-                <span className="max-w-xs text-sm text-muted-foreground">{s.note}</span>
-              </div>
-            )}
-            <figcaption className="flex flex-wrap items-center gap-3 border-t border-hairline bg-background px-6 py-5">
-              <QuoteCTA label={s.cta.label} product={s.label} />
-              <WhatsAppCTA product={s.label} />
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3">
+              <span className="text-[15px] font-semibold">{s.label}</span>
+              <WhatsAppCTA product={s.label} message={s.cta.message} label="Ask on WhatsApp" />
             </figcaption>
           </figure>
         ))}

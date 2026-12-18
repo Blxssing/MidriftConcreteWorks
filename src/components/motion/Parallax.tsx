@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 /**
  * Subtle scroll parallax for large imagery (default ±18px).
  * The wrapper keeps a fixed box so nothing shifts layout (no CLS);
- * only the inner layer translates. Disabled under reduced motion.
+ * only the inner layer translates. Desktop only: disabled on touch / coarse
+ * pointers and under prefers-reduced-motion (inspiration.md 3.7).
  */
 export function Parallax({
   children,
@@ -24,7 +25,12 @@ export function Parallax({
     const box = outer.current;
     const layer = inner.current;
     if (!box || !layer) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
 
     let raf = 0;
     let visible = false;

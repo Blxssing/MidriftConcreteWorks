@@ -1,19 +1,14 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Search, X } from "lucide-react";
-import { categories } from "@/data/products";
+import { ArrowRight, Search, X } from "lucide-react";
+import { categories, photoAlt } from "@/data/products";
+import { ProductCard, type ProductCardData } from "@/components/products/ProductCard";
+import { WhatsAppPriceLink, WrittenQuoteButton } from "@/components/products/ProductCtas";
+import { familyMessage } from "@/components/products/links";
 
-type Row = {
-  slug: string;
-  name: string;
-  summary: string;
-  category: string;
-  categoryName: string;
-  applications: string[];
-  image?: string;
-};
+type Row = ProductCardData & { categoryName: string };
 
-const allProducts: Row[] = categories.flatMap((c) =>
+const allRows: Row[] = categories.flatMap((c) =>
   c.products.map((p) => ({
     slug: p.slug,
     name: p.name,
@@ -21,38 +16,41 @@ const allProducts: Row[] = categories.flatMap((c) =>
     category: c.slug,
     categoryName: c.name,
     applications: p.applications,
-    ...(p.image ? { image: p.image } : {}),
+    image: p.image,
+    imageNote: p.photoSlots[0]?.note,
   })),
 );
 
-const allApplications = Array.from(new Set(allProducts.flatMap((p) => p.applications))).sort();
+const allApplications = Array.from(new Set(allRows.flatMap((p) => p.applications))).sort((a, b) =>
+  a.localeCompare(b),
+);
 
-const chip =
-  "rounded-full border border-hairline px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent";
-const chipActive = "border-accent bg-accent text-accent-foreground hover:text-accent-foreground";
+const gridCls = "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4";
 
+const fieldCls =
+  "h-12 w-full rounded-[4px] border border-hairline bg-background px-3 text-[16px] text-foreground outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink/30";
+
+/** Search, filter and browse all products. State lives in the URL (?q=&family=&use=). */
 export function ProductFinder() {
   const navigate = useNavigate({ from: "/products/" });
   const search = useSearch({ from: "/products/" });
   const q = search.q ?? "";
   const family = search.family ?? "";
   const application = search.use ?? "";
+  const ids = { q: useId(), family: useId(), use: useId(), count: useId() };
 
   const update = (patch: { q?: string; family?: string; use?: string }) => {
-    const next: Record<string, string> = {};
     const merged = { q, family, use: application, ...patch };
+    const next: Record<string, string> = {};
     if (merged.q) next["q"] = merged.q;
     if (merged.family) next["family"] = merged.family;
     if (merged.use) next["use"] = merged.use;
     void navigate({ search: next, replace: true, resetScroll: false });
   };
-  const setQ = (v: string) => update({ q: v });
-  const setFamily = (v: string) => update({ family: v });
-  const setApplication = (v: string) => update({ use: v });
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return allProducts.filter((p) => {
+    return allRows.filter((p) => {
       if (family && p.category !== family) return false;
       if (application && !p.applications.includes(application)) return false;
       if (!term) return true;
@@ -66,111 +64,202 @@ export function ProductFinder() {
   }, [q, family, application]);
 
   const active = !!(q || family || application);
+  const selectedFamily = categories.find((c) => c.slug === family);
 
   return (
-    <div id="find-a-product" className="soft-card border border-hairline bg-card p-6 md:p-8">
-      <p className="eyebrow">Find a product</p>
-      <h2 className="mt-3 font-display text-2xl tracking-tight">Search by name, family or application</h2>
-
-      <div className="relative mt-6">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="e.g. cabro, culvert, driveway, suspended slab"
-          aria-label="Search products"
-          className="w-full rounded-full border border-input bg-background py-3 pl-11 pr-4 text-sm outline-none transition-colors focus:border-accent"
-        />
-      </div>
-
-      <div className="mt-5 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setFamily("")} className={`${chip} ${!family ? chipActive : ""}`}>
-          All families
-        </button>
-        {categories.map((c) => (
-          <button
-            key={c.slug}
-            type="button"
-            onClick={() => setFamily(family === c.slug ? "" : c.slug)}
-            className={`${chip} ${family === c.slug ? chipActive : ""}`}
-          >
-            {c.name}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setApplication("")} className={`${chip} ${!application ? chipActive : ""}`}>
-          All uses
-        </button>
-        {allApplications.map((a) => (
-          <button
-            key={a}
-            type="button"
-            onClick={() => setApplication(application === a ? "" : a)}
-            className={`${chip} ${application === a ? chipActive : ""}`}
-          >
-            {a}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6 flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
-          {results.length} product{results.length === 1 ? "" : "s"} match
-        </p>
-        {active && (
-          <button
-            type="button"
-            onClick={() => {
-              setQ("");
-              setFamily("");
-              setApplication("");
-            }}
-            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-accent"
-          >
-            <X className="size-3.5" /> Clear filters
-          </button>
-        )}
-      </div>
-
-      {results.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">
-          Nothing matches that yet — we also manufacture to project specification. Send us your requirement and our team
-          will confirm options.
-        </p>
-      ) : (
-        <div className="mt-6 grid gap-px overflow-hidden rounded-2xl bg-hairline sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((p) => (
-            <Link
-              key={`${p.category}-${p.slug}`}
-              to="/products/$category/$product"
-              params={{ category: p.category, product: p.slug }}
-              className="group flex gap-4 bg-card p-4 transition-colors hover:bg-concrete"
-            >
-              {p.image ? (
-                <img
-                  src={p.image}
-                  alt={p.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="size-16 shrink-0 rounded-xl object-cover"
-                />
-              ) : (
-                <div className="size-16 shrink-0 rounded-xl border border-dashed border-hairline bg-concrete" />
-              )}
-              <span className="min-w-0">
-                <span className="eyebrow block">{p.categoryName}</span>
-                <span className="mt-1 block font-display text-sm font-bold uppercase tracking-tight group-hover:text-accent">
-                  {p.name}
-                </span>
-                <span className="mt-1 block line-clamp-2 text-xs text-muted-foreground">{p.summary}</span>
-              </span>
-            </Link>
-          ))}
+    <div id="find-a-product">
+      <form
+        role="search"
+        aria-label="Find a product"
+        onSubmit={(e) => e.preventDefault()}
+        className="rounded-[4px] border border-hairline bg-card p-4 sm:p-5"
+      >
+        <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr] lg:items-end">
+          <div>
+            <label htmlFor={ids.q} className="mb-1.5 block text-[14px] font-semibold">
+              Search products
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
+                aria-hidden="true"
+              />
+              <input
+                id={ids.q}
+                type="search"
+                value={q}
+                onChange={(e) => update({ q: e.target.value })}
+                placeholder="e.g. cabro, culvert, driveway"
+                aria-describedby={ids.count}
+                className={`${fieldCls} pl-10`}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3 lg:contents">
+            <div>
+              <label htmlFor={ids.family} className="mb-1.5 block text-[14px] font-semibold">
+                Family
+              </label>
+              <select
+                id={ids.family}
+                value={family}
+                onChange={(e) => update({ family: e.target.value })}
+                className={fieldCls}
+              >
+                <option value="">All families</option>
+                {categories.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={ids.use} className="mb-1.5 block text-[14px] font-semibold">
+                Used for
+              </label>
+              <select
+                id={ids.use}
+                value={application}
+                onChange={(e) => update({ use: e.target.value })}
+                className={fieldCls}
+              >
+                <option value="">Any use</option>
+                {allApplications.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
+        <div className="mt-3 flex min-h-11 flex-wrap items-center justify-between gap-2">
+          <p id={ids.count} className="text-[14px] text-muted-foreground" aria-live="polite">
+            {active
+              ? `${results.length} product${results.length === 1 ? "" : "s"} match`
+              : `${allRows.length} products in ${categories.length} families`}
+          </p>
+          {active ? (
+            <button
+              type="button"
+              onClick={() => update({ q: "", family: "", use: "" })}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] px-2 text-[14px] font-semibold text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+            >
+              <X className="size-4" aria-hidden="true" /> Clear filters
+            </button>
+          ) : null}
+        </div>
+      </form>
+
+      {active ? (
+        <div className="mt-6">
+          {results.length === 0 ? (
+            <EmptyResults familyName={selectedFamily?.name} />
+          ) : (
+            <ul className={gridCls}>
+              {results.map((p) => (
+                <li key={`${p.category}-${p.slug}`}>
+                  <ProductCard product={p} showFamily />
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <FamilyGroups />
       )}
+    </div>
+  );
+}
+
+function EmptyResults({ familyName }: { familyName?: string | undefined }) {
+  const name = familyName ?? "precast concrete";
+  return (
+    <div className="rounded-[4px] border border-hairline bg-concrete p-5 sm:p-7">
+      <p className="max-w-[60ch] text-[16px] leading-relaxed">
+        {familyName
+          ? `Sizes for ${familyName} are quoted to your project. Send your drawing or requirement on WhatsApp and we confirm options, quantity and delivery.`
+          : "Nothing matches that yet. We also make precast to your drawing. Send your requirement on WhatsApp and we confirm options, quantity and delivery."}
+      </p>
+      <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+        <WhatsAppPriceLink message={familyMessage(name)} context={name} />
+        <WrittenQuoteButton {...(familyName ? { product: familyName } : {})} />
+      </div>
+    </div>
+  );
+}
+
+/** Default view: every family with its products, so nothing is hidden behind a filter. */
+function FamilyGroups() {
+  return (
+    <div className="mt-10 space-y-14 sm:space-y-16">
+      {categories.map((c) => {
+        const headingId = `family-${c.slug}`;
+        return (
+          <section key={c.slug} aria-labelledby={headingId}>
+            <div className="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <h2 id={headingId} className="font-display text-[1.75rem] font-extrabold leading-[1.05] sm:text-[2.25rem]">
+                  {c.name}
+                </h2>
+                <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{c.intro}</p>
+              </div>
+              <Link
+                to="/products/$category"
+                params={{ category: c.slug }}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-[15px] font-semibold text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+              >
+                See {c.name} <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            {c.products.length > 0 ? (
+              <ul className={`mt-6 ${gridCls}`}>
+                {c.products.map((p) => (
+                  <li key={p.slug}>
+                    <ProductCard
+                      product={{
+                        slug: p.slug,
+                        name: p.name,
+                        summary: p.summary,
+                        category: c.slug,
+                        applications: p.applications,
+                        image: p.image,
+                        imageNote: p.photoSlots[0]?.note,
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="mt-6 grid overflow-hidden rounded-[4px] border border-hairline bg-card md:grid-cols-[1fr_1.2fr]">
+                {c.image ? (
+                  <img
+                    src={c.image}
+                    alt={photoAlt(c.name, c.photoSlots[0]?.note)}
+                    loading="lazy"
+                    decoding="async"
+                    width={800}
+                    height={600}
+                    className="aspect-4/3 w-full object-cover md:aspect-auto md:h-full"
+                  />
+                ) : null}
+                <div className="flex flex-col justify-center p-5 sm:p-7">
+                  <p className="max-w-[60ch] text-[16px] leading-relaxed">
+                    Sizes for {c.name} are quoted to your project. Send your drawing or requirement on WhatsApp and we
+                    confirm options, quantity and delivery.
+                  </p>
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                    <WhatsAppPriceLink message={familyMessage(c.name)} context={c.name} />
+                    <WrittenQuoteButton product={c.name} />
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

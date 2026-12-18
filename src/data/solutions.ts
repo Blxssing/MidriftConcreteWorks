@@ -2,6 +2,12 @@ export type Solution = {
   slug: string;
   code: string;
   name: string;
+  /** Page H1 (the headline is used as the subhead). */
+  h1: string;
+  /** Search title, 60 characters or fewer. */
+  metaTitle: string;
+  /** Search/social summary, 155 characters or fewer. */
+  metaDescription: string;
   headline: string;
   needs: string[];
   howWeHelp: string[];
@@ -15,6 +21,10 @@ export const solutions: Solution[] = [
     slug: "contractors",
     code: "01",
     name: "Contractors",
+    h1: "Precast supply for contractors",
+    metaTitle: "Precast Supply for Contractors in Nakuru | Midrift",
+    metaDescription:
+      "Cabro, blocks, kerbs and culverts scheduled against your programme, with consistent sizes and site delivery from our Nakuru yard.",
     headline: "Consistent supply that keeps the programme moving.",
     needs: [
       "Reliable quantities delivered on programme",
@@ -40,6 +50,10 @@ export const solutions: Solution[] = [
     slug: "real-estate-developers",
     code: "02",
     name: "Real Estate Developers",
+    h1: "Precast supply for real estate developers",
+    metaTitle: "Precast for Real Estate Developers | Midrift",
+    metaDescription:
+      "Cabro, decorative paving and ventilation blocks with colour and profile held across phases, plus phase-by-phase delivery from Nakuru.",
     headline: "Finish quality that shows in the handover.",
     needs: [
       "Visual consistency across phases",
@@ -65,6 +79,10 @@ export const solutions: Solution[] = [
     slug: "hardware-distributors",
     code: "03",
     name: "Hardware Stores & Distributors",
+    h1: "Wholesale precast for hardware stores",
+    metaTitle: "Wholesale Cabro and Blocks for Hardware Stores | Midrift",
+    metaDescription:
+      "Wholesale cabro, hollow and solid blocks and ventilation blocks for hardware stores, with trade terms and scheduled restocking from Nakuru.",
     headline: "Stock that moves, backed by dependable resupply.",
     needs: [
       "Wholesale pricing with workable margins",
@@ -90,6 +108,10 @@ export const solutions: Solution[] = [
     slug: "government-infrastructure",
     code: "04",
     name: "Government & Infrastructure",
+    h1: "Precast for county and infrastructure projects",
+    metaTitle: "Precast for County and Road Projects | Midrift",
+    metaDescription:
+      "Culverts, road kerbs, shallow drains and boundary markers made to your engineer's specification, with multi-site delivery from Nakuru.",
     headline: "Volume production for public works programmes.",
     needs: [
       "Capacity to sustain long programmes",
@@ -115,6 +137,10 @@ export const solutions: Solution[] = [
     slug: "architects-quantity-surveyors",
     code: "05",
     name: "Architects & Quantity Surveyors",
+    h1: "Specification support for architects and QSs",
+    metaTitle: "Precast Specification Support for Architects | Midrift",
+    metaDescription:
+      "Product data, samples and custom moulds for architects and quantity surveyors specifying paving, vent blocks and precast elements.",
     headline: "Specification support from design through to tender.",
     needs: [
       "Accurate product data for specification",
@@ -140,6 +166,10 @@ export const solutions: Solution[] = [
     slug: "home-builders",
     code: "06",
     name: "Individual Home Builders",
+    h1: "Building your home? Start here.",
+    metaTitle: "Cabro and Blocks for Home Builders in Nakuru | Midrift",
+    metaDescription:
+      "Building a home? Get help with quantities, a clear written quote and delivery to your plot for cabro, blocks and ventilation blocks.",
     headline: "Straight answers, fair pricing, delivered to your plot.",
     needs: [
       "Guidance on the right product and quantity",

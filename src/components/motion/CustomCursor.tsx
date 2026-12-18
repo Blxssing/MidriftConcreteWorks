@@ -10,7 +10,7 @@ export function CustomCursor() {
 
   useEffect(() => {
     if (
-      window.matchMedia("(pointer: coarse)").matches ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
@@ -57,5 +57,7 @@ export function CustomCursor() {
     };
   }, []);
 
-  return <div ref={ref} aria-hidden="true" data-on="false" data-state="normal" className="site-cursor" />;
+  return (
+    <div ref={ref} aria-hidden="true" data-on="false" data-state="normal" className="site-cursor" />
+  );
 }

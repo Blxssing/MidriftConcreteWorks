@@ -1,138 +1,297 @@
+import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MessageCircle, Phone, ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowRight, FileText, MessageCircle, Phone, ShoppingBag } from "lucide-react";
 import { categories } from "@/data/products";
-import { site } from "@/data/site";
+import { salesTeam, site, whatsappLink } from "@/data/site";
+import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
-import { CTABand, PageHero, Section, SectionHead } from "@/components/site/primitives";
+import { Container, Section, SectionHead } from "@/components/site/primitives";
 import cabroImg from "@/assets/cabro.jpg";
 
 const SITE = "https://midriftconcreteworks.com";
+const PATH = "/catalogue";
+const TITLE = "WhatsApp Catalogue: Precast Concrete | Midrift";
+const DESCRIPTION =
+  "Browse Midrift's precast range on WhatsApp: cabro, T-beams, blocks, slabs, culverts and kerbs. Tap a family to chat with our Nakuru sales team.";
+
+/** The WhatsApp Business catalogue runs on the sales office line (site.whatsappCatalog). */
+const catalogueLine = salesTeam.find((m) => site.whatsappCatalog.includes(m.whatsapp));
+
+const familyMessage = (family: string) =>
+  `Hello Midrift, I would like a price for ${family}.\nProduct:\nQuantity:\nSite location:\nDelivery or collection:`;
 
 export const Route = createFileRoute("/catalogue")({
-  head: () => {
-    const title = "WhatsApp Catalogue — Precast Concrete Prices | Midrift Concrete Works";
-    const description =
-      "Browse the Midrift Concrete Works WhatsApp catalogue: cabro, T-beams, blocks, paving slabs, culverts, kerbs and custom precast — tap any item to chat with sales instantly.";
-    return {
-      meta: [
-        { title },
-        { name: "description", content: description },
-        { property: "og:title", content: title },
-        { property: "og:description", content: description },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
-        { property: "og:url", content: `${SITE}/catalogue` },
-      ],
-      links: [{ rel: "canonical", href: `${SITE}/catalogue` }],
-    };
-  },
+  head: () => seo(PATH, TITLE, DESCRIPTION, cabroImg),
   component: CataloguePage,
 });
 
+function CatalogueLink({ zone, light }: { zone: string; light?: boolean }) {
+  return (
+    <a
+      href={site.whatsappCatalog}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-cta-zone={zone}
+      onClick={() => track("whatsapp_catalogue_clicked", { zone })}
+      className={light ? btn.waLight : btn.wa}
+    >
+      <ShoppingBag className="size-5 shrink-0" aria-hidden="true" /> Open the WhatsApp catalogue
+      <span className="sr-only"> (opens WhatsApp)</span>
+    </a>
+  );
+}
+
 function CataloguePage() {
-  const { openQuote } = useQuote();
   return (
     <>
-      <PageHero
+      <Hero
         eyebrow="WhatsApp catalogue"
-        title="Order straight from WhatsApp"
-        lead="Every product family below opens a WhatsApp chat with the item already written into your message. Our official WhatsApp Business catalogue carries the same range with live availability."
+        title="Browse and order on WhatsApp"
+        lead="Open our WhatsApp Business catalogue for photos of the full range, or tap a product family below to start a chat with it already in your message."
         image={cabroImg}
-        imageAlt="Interlocking cabro paving supplied by Midrift Concrete Works"
-      />
-
-      <Section className="pb-0">
-        <div className="wa-callout flex flex-col gap-6 rounded-[32px] p-7 md:flex-row md:items-center md:justify-between md:p-10">
-          <div className="max-w-xl">
-            <span className="font-mono text-xs text-whatsapp-deep">Official catalogue</span>
-            <h2 className="mt-3 display-2">Open the WhatsApp Business catalogue</h2>
-            <p className="mt-4 leading-relaxed text-muted-foreground">
-              Photos, sizes and current availability, maintained by our sales team on WhatsApp {site.whatsappDisplay}.
-            </p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <a
-              href={site.whatsappCatalog}
-              target="_blank"
-              rel="noreferrer"
-              className="wa-btn flex items-center justify-center gap-2 rounded-full px-7 py-4 text-[14px] font-bold tracking-tight"
-            >
-              <ShoppingBag className="size-5" /> View catalogue
-            </a>
-            <a
-              href={site.phoneHref}
-              className="ios-glass flex items-center justify-center gap-2 rounded-full px-7 py-4 text-[14px] font-bold tracking-tight transition-transform duration-300 active:scale-95"
-            >
-              <Phone className="size-5 text-accent" /> {site.phone}
-            </a>
-          </div>
-        </div>
-      </Section>
+        imageAlt="Interlocking cabro paving made by Midrift Concrete Works in Nakuru"
+        callLine={false}
+      >
+        <CatalogueLink zone="catalogue-hero" />
+        <a href={site.phoneHref} onClick={() => track("call_clicked", { zone: "catalogue-hero" })} className={btn.lineDark}>
+          <Phone className="size-5" aria-hidden="true" /> Call {site.phone}
+        </a>
+      </Hero>
 
       <Section>
         <SectionHead
           eyebrow="Browse by family"
           title="Tap a family to start a chat"
-          lead="Each card opens WhatsApp with the product family pre-filled, or you can open the full technical page on the site."
+          lead="Each card opens WhatsApp with the product family written into your message. Add the quantity and your site location, and we reply with a written price."
         />
 
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {categories.map((c) => (
-            <article key={c.slug} className="ios-glass flex flex-col overflow-hidden rounded-[30px]">
-              {c.image ? (
-                <img
-                  src={c.image}
-                  alt={c.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-4/3 w-full object-cover"
-                />
-              ) : (
-                <div className="flex aspect-4/3 w-full items-center justify-center bg-concrete text-sm text-muted-foreground">
-                  {c.name}
-                </div>
-              )}
-              <div className="flex flex-1 flex-col p-6">
-                <span className="font-mono text-xs text-accent">{c.code}</span>
-                <h3 className="mt-2 font-display text-xl tracking-tight">{c.name}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{c.description}</p>
-                <div className="mt-5 flex flex-col gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => openQuote({ product: c.name })}
-                    aria-label={`Get a quote on WhatsApp for ${c.name}`}
-                    className="wa-btn flex items-center justify-center gap-2 rounded-full px-5 py-3.5 text-[13px] font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                  >
-                    <MessageCircle className="size-[18px] shrink-0" /> WhatsApp about {c.name}
-                  </button>
-                  <div className="flex gap-2">
-                    <Link
-                      to="/products/$category"
-                      params={{ category: c.slug }}
-                      className="flex flex-1 items-center justify-center gap-2 rounded-full border border-hairline px-4 py-3 text-[13px] font-semibold transition-colors hover:border-accent hover:text-accent"
-                    >
-                      Details <ArrowRight className="size-4" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => openQuote({ product: c.name })}
-                      aria-label={`Email a quote request for ${c.name}`}
-                      className="flex flex-1 items-center justify-center rounded-full border border-hairline px-4 py-3 text-[13px] font-semibold transition-colors hover:border-accent hover:text-accent"
-                    >
-                      Email quote
-                    </button>
+            <li key={c.slug}>
+              <article className="flex h-full flex-col overflow-hidden rounded-[4px] border border-hairline bg-card">
+                {c.image ? (
+                  <img
+                    src={c.image}
+                    alt={`${c.name} made at the Midrift yard in Nakuru`}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-4/3 w-full object-cover"
+                  />
+                ) : null}
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <span className="font-mono text-[13px] text-muted-foreground">{c.code}</span>
+                  <h3 className="mt-1 font-display text-xl font-bold tracking-tight">{c.name}</h3>
+                  <p className="mt-2 flex-1 text-[15px] leading-relaxed text-muted-foreground">{c.description}</p>
+                  <div className="mt-5 flex flex-col gap-2.5">
+                    <WaLink light zone="catalogue-card" message={familyMessage(c.name)} label={`Chat about ${c.name}`} />
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <Link to="/products/$category" params={{ category: c.slug }} className={btn.line}>
+                        Details <ArrowRight className="size-4" aria-hidden="true" />
+                        <span className="sr-only"> about {c.name}</span>
+                      </Link>
+                      <QuoteButton
+                        light
+                        outline
+                        product={c.name}
+                        label={
+                          <>
+                            Written quote<span className="sr-only"> for {c.name}</span>
+                          </>
+                        }
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            </li>
           ))}
+        </ul>
+      </Section>
+
+      <Section className="bg-concrete">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div className="max-w-2xl">
+            <p className="eyebrow">Official catalogue</p>
+            <h2 className="mt-3 display-2">The full range, with photos, on WhatsApp.</h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
+              Our WhatsApp Business catalogue is run by the sales office
+              {catalogueLine ? ` on ${catalogueLine.phone}` : ""}. Tap any item there to ask about it.
+            </p>
+          </div>
+          <CatalogueLink light zone="catalogue-band" />
         </div>
       </Section>
 
-      <CTABand
-        title="Prefer to chat instead of fill a form?"
-        lead="Send the product, quantity and delivery town on WhatsApp — we reply with pricing and lead time."
-      />
+      <EndBand
+        title="Prefer a written quote?"
+        lead="Send the product, quantity and site location. We reply with a written quotation showing price, lead time and delivery cost."
+      >
+        <QuoteButton />
+        <WaLink zone="catalogue-end" message={familyMessage("precast concrete")} />
+      </EndBand>
     </>
+  );
+}
+
+/* ---------- page kit (local: shared primitives are owned by another file) ---------- */
+
+function seo(path: string, title: string, description: string, image = "/og-home.jpg") {
+  const url = `${SITE}${path}`;
+  const img = /^https?:/.test(image) ? image : `${SITE}${image}`;
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:url", content: url },
+      { property: "og:type", content: "website" },
+      { property: "og:image", content: img },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: img },
+    ],
+    links: [{ rel: "canonical", href: url }],
+  };
+}
+
+const base =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+const btn = {
+  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-accent`,
+  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-accent`,
+  lineDark: `${base} border border-ink-foreground/40 text-ink-foreground hover:bg-ink-foreground/10 focus-visible:outline-accent`,
+  waLight: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
+  quoteLight: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
+  line: `${base} border border-hairline bg-background px-3 text-foreground hover:border-foreground focus-visible:outline-ink`,
+};
+
+/** Real WhatsApp link (wa.me, main sales line) with a pre-filled message. */
+function WaLink({
+  message,
+  label = "Get a price on WhatsApp",
+  zone,
+  light,
+  href,
+}: {
+  message: string;
+  label?: ReactNode;
+  zone: string;
+  light?: boolean;
+  /** Override for a different WhatsApp target (e.g. the engineer's line). */
+  href?: string;
+}) {
+  return (
+    <a
+      href={href ?? whatsappLink(message)}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-cta-zone={zone}
+      onClick={() => track("whatsapp_clicked", { zone })}
+      className={light ? btn.waLight : btn.wa}
+    >
+      <MessageCircle className="size-5 shrink-0" aria-hidden="true" />
+      {label}
+      <span className="sr-only"> (opens WhatsApp)</span>
+    </a>
+  );
+}
+
+/** Opens the shared QuoteDialog (written quotation with a reference number). */
+function QuoteButton({
+  label = "Request a written quote",
+  product,
+  light,
+  outline,
+}: {
+  label?: ReactNode;
+  product?: string;
+  light?: boolean;
+  outline?: boolean;
+}) {
+  const { openQuote } = useQuote();
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={() => openQuote({ sourcePage: PATH, ...(product ? { product } : {}) })}
+      className={outline ? (light ? btn.line : btn.lineDark) : light ? btn.quoteLight : btn.quote}
+    >
+      <FileText className="size-5 shrink-0" aria-hidden="true" />
+      {label}
+    </button>
+  );
+}
+
+function Hero({
+  eyebrow,
+  title,
+  lead,
+  image,
+  imageAlt,
+  aside,
+  callLine = true,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  image?: string | undefined;
+  imageAlt?: string;
+  /** Replaces the image column (e.g. a contact card). */
+  aside?: ReactNode;
+  callLine?: boolean;
+  children: ReactNode;
+}) {
+  const side = aside ?? (image ? (
+    <img
+      src={image}
+      alt={imageAlt ?? ""}
+      fetchPriority="high"
+      decoding="async"
+      className="aspect-4/3 w-full rounded-[4px] object-cover"
+    />
+  ) : null);
+  return (
+    <section className="bg-ink text-ink-foreground">
+      <Container
+        className={`grid gap-10 py-12 md:py-16 lg:items-center lg:gap-16 lg:py-20 ${
+          side ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" : ""
+        }`}
+      >
+        <div>
+          <p className="eyebrow text-accent">{eyebrow}</p>
+          <h1 className="mt-4 max-w-3xl display-1 text-balance">{title}</h1>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-foreground/80 md:text-lg">{lead}</p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
+          {callLine && (
+            <p className="mt-5 text-sm text-ink-foreground/75">
+              Or call{" "}
+              <a
+                href={site.phoneHref}
+                onClick={() => track("call_clicked", { zone: "hero" })}
+                className="inline-flex min-h-11 items-center font-semibold text-ink-foreground underline underline-offset-4"
+              >
+                {site.phone}
+              </a>
+            </p>
+          )}
+        </div>
+        {side}
+      </Container>
+    </section>
+  );
+}
+
+function EndBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
+  return (
+    <section className="bg-ink text-ink-foreground">
+      <Container className="flex flex-col gap-8 py-14 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+        <div className="max-w-xl">
+          <h2 className="display-2">{title}</h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-ink-foreground/80">{lead}</p>
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
+      </Container>
+    </section>
   );
 }

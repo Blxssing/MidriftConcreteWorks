@@ -5,6 +5,7 @@ import { projects } from "@/data/projects";
 import { solutions } from "@/data/solutions";
 
 const BASE_URL = "https://midriftconcreteworks.com";
+const LASTMOD = new Date().toISOString().slice(0, 10);
 
 interface SitemapEntry {
   path: string;
@@ -31,7 +32,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/about", changefreq: "yearly", priority: "0.6" },
           { path: "/team", changefreq: "monthly", priority: "0.6" },
           { path: "/resources", changefreq: "monthly", priority: "0.5" },
-          { path: "/resources/midrift-digital-transformation", changefreq: "yearly", priority: "0.4" },
           { path: "/contact", changefreq: "monthly", priority: "0.8" },
         ];
 
@@ -58,6 +58,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           [
             `  <url>`,
             `    <loc>${BASE_URL}${e.path}</loc>`,
+            `    <lastmod>${LASTMOD}</lastmod>`,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,

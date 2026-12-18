@@ -109,18 +109,36 @@ Thank you.`,
   );
 }
 
+/**
+ * Primary navigation: 6 grouped items (copy.md 3.1 #5). "About" is a group;
+ * its own page is the first child. Used by SiteHeader (desktop + menu sheet).
+ */
 export const mainNav = [
-  { label: "Products", to: "/products", desc: "Browse all 8 precast product families" },
-  { label: "Catalogue", to: "/catalogue", desc: "See the live WhatsApp catalogue" },
-  { label: "Services", to: "/services", desc: "Ready-mix and precast manufacturing" },
-  { label: "Ready-Mix", to: "/ready-mix", desc: "Grades, slump, testing and ordering" },
-  { label: "Bulk & Delivery", to: "/delivery", desc: "Delivery zones, trucks and lead times" },
-  { label: "Bulk & Wholesale", to: "/bulk-wholesale", desc: "Trade pricing and volume supply" },
-  { label: "Who We Serve", to: "/solutions", desc: "Contractors, developers, government and more" },
-  { label: "Projects", to: "/projects", desc: "Completed driveways, slabs and walkways" },
-  { label: "Testimonials", to: "/testimonials", desc: "What our customers say about us" },
-  { label: "Quality", to: "/quality", desc: "Standards, curing and testing process" },
-  { label: "About", to: "/about", desc: "Our story, yard and capacity" },
-  { label: "Our Team", to: "/team", desc: "Meet the people behind Midrift" },
-  { label: "Contact", to: "/contact", desc: "Call, WhatsApp, email or find our yard" },
+  { label: "Products", to: "/products", desc: "All 8 precast product families" },
+  { label: "Ready-Mix", to: "/ready-mix", desc: "Grades, ordering and pours" },
+  { label: "Projects", to: "/projects", desc: "Driveways, slabs, walkways and more" },
+  {
+    label: "Who We Serve",
+    to: "/solutions",
+    desc: "Homeowners, contractors, developers, government",
+  },
+  {
+    label: "About",
+    to: "/about",
+    desc: "Our yard, people and process",
+    children: [
+      { label: "About Midrift", to: "/about", desc: "Our story and yard" },
+      { label: "Quality", to: "/quality", desc: "How we make and check every unit" },
+      { label: "Team", to: "/team", desc: "Meet the people behind Midrift" },
+      { label: "Testimonials", to: "/testimonials", desc: "What customers say" },
+      { label: "Resources", to: "/resources", desc: "Guides for buyers and builders" },
+      { label: "Delivery", to: "/delivery", desc: "Delivery zones and collection" },
+      {
+        label: "Bulk & wholesale",
+        to: "/bulk-wholesale",
+        desc: "Trade supply for hardware stores",
+      },
+    ],
+  },
+  { label: "Contact", to: "/contact", desc: "Call, WhatsApp, email or visit the yard" },
 ] as const;

@@ -1,41 +1,65 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getCategory, getProduct, relatedProducts } from "@/data/products";
-import { site } from "@/data/site";
+import { ArrowRight } from "lucide-react";
 import {
-  Container,
-  Gallery,
-  PhotoSlots,
-  Section,
-  SpecTable,
-  QuoteCTA,
-  WhatsAppCTA,
-} from "@/components/site/primitives";
+  absoluteUrl,
+  getCategory,
+  getProduct,
+  productDescription,
+  productTitle,
+  publishedSpecs,
+  relatedProducts,
+  SITE_URL,
+} from "@/data/products";
+import { Container, Section } from "@/components/site/primitives";
+import { ProductGallery } from "@/components/products/ProductGallery";
+import { SectionTabs } from "@/components/products/SectionTabs";
+import { SpecBlock } from "@/components/products/SpecBlock";
+import { PriceChecklist } from "@/components/products/PriceChecklist";
+import { AreaCalculator } from "@/components/products/AreaCalculator";
+import { FaqList } from "@/components/products/FaqList";
+import { ProductCard } from "@/components/products/ProductCard";
+import { WhatsAppPriceBanner } from "@/components/products/WhatsAppPriceBanner";
+import { OrCall, WhatsAppPriceLink, WrittenQuoteButton } from "@/components/products/ProductCtas";
+import { priceMessage } from "@/components/products/links";
 
-const SITE = "https://midriftconcreteworks.com";
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "specs", label: "Specs" },
+  { id: "faqs", label: "FAQs" },
+];
+
+/** Paved-area products where a length × width helper is useful. */
+const usesArea = (categorySlug: string, productSlug: string) =>
+  categorySlug === "cabro" || productSlug === "concrete-tiles";
 
 export const Route = createFileRoute("/products/$category/$product")({
   loader: ({ params }) => {
     const product = getProduct(params.category, params.product);
     if (!product) throw notFound();
     const category = getCategory(params.category)!;
+    const images = [product.image, ...product.photoSlots.map((s) => s.image)].filter(
+      (src, i, all): src is string => !!src && all.indexOf(src) === i,
+    );
     return {
       name: product.name,
-      summary: product.summary,
+      title: productTitle(product),
+      metaDescription: productDescription(product),
       description: product.description,
-      image: product.image ?? product.photoSlots.find((s) => s.image)?.image,
+      images,
       categoryName: category.name,
       categorySlug: category.slug,
       slug: product.slug,
-      faqs: product.faqs,
+      properties: publishedSpecs(product),
     };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
       return { meta: [{ title: "Product not found | Midrift" }, { name: "robots", content: "noindex" }] };
     }
-    const title = `${loaderData.name} — ${loaderData.categoryName} | Midrift Concrete Works`;
-    const description = `${loaderData.summary} ${loaderData.name} manufactured in Kenya by Midrift Concrete Works — request a quote for sizes, variants and delivery.`;
-    const url = `${SITE}/products/${loaderData.categorySlug}/${loaderData.slug}`;
+    const { title, metaDescription: description } = loaderData;
+    const url = `${SITE_URL}/products/${loaderData.categorySlug}/${loaderData.slug}`;
+    const images = loaderData.images.map(absoluteUrl);
+    const ogImage = images[0];
     return {
       meta: [
         { title },
@@ -45,10 +69,11 @@ export const Route = createFileRoute("/products/$category/$product")({
         { property: "og:url", content: url },
         { property: "og:type", content: "product" },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(loaderData.image
+        ...(ogImage
           ? [
-              { property: "og:image", content: loaderData.image },
-              { name: "twitter:image", content: loaderData.image },
+              { property: "og:image", content: ogImage },
+              { property: "og:image:alt", content: `${loaderData.name} made by Midrift Concrete Works in Nakuru` },
+              { name: "twitter:image", content: ogImage },
             ]
           : []),
       ],
@@ -65,30 +90,32 @@ export const Route = createFileRoute("/products/$category/$product")({
                 description: loaderData.description,
                 category: loaderData.categoryName,
                 url,
-                ...(loaderData.image ? { image: loaderData.image } : {}),
+                ...(images.length ? { image: images } : {}),
                 brand: { "@type": "Brand", name: "Midrift Concrete Works" },
-                manufacturer: { "@type": "Organization", name: "Midrift Concrete Works Ltd" },
+                manufacturer: { "@type": "Organization", name: "Midrift Concrete Works Ltd", url: SITE_URL },
+                ...(loaderData.properties.length
+                  ? {
+                      additionalProperty: loaderData.properties.map((p) => ({
+                        "@type": "PropertyValue",
+                        name: p.label,
+                        value: p.value,
+                      })),
+                    }
+                  : {}),
               },
               {
                 "@type": "BreadcrumbList",
                 itemListElement: [
-                  { "@type": "ListItem", position: 1, name: "Products", item: `${SITE}/products` },
-                  { "@type": "ListItem", position: 2, name: loaderData.categoryName, item: `${SITE}/products/${loaderData.categorySlug}` },
+                  { "@type": "ListItem", position: 1, name: "Products", item: `${SITE_URL}/products` },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: loaderData.categoryName,
+                    item: `${SITE_URL}/products/${loaderData.categorySlug}`,
+                  },
                   { "@type": "ListItem", position: 3, name: loaderData.name, item: url },
                 ],
               },
-              ...(loaderData.faqs?.length
-                ? [
-                    {
-                      "@type": "FAQPage",
-                      mainEntity: loaderData.faqs.map((f: { q: string; a: string }) => ({
-                        "@type": "Question",
-                        name: f.q,
-                        acceptedAnswer: { "@type": "Answer", text: f.a },
-                      })),
-                    },
-                  ]
-                : []),
             ],
           }),
         },
@@ -102,140 +129,193 @@ function ProductPage() {
   const params = Route.useParams();
   const product = getProduct(params.category, params.product)!;
   const category = getCategory(params.category)!;
-  const related = relatedProducts(product);
+  const related = relatedProducts(product, 4);
+  const message = priceMessage(product.name);
+  const photos = [
+    ...(product.image && !product.photoSlots.some((s) => s.image === product.image)
+      ? [{ image: product.image, note: undefined }]
+      : []),
+    ...product.photoSlots.flatMap((s) => (s.image ? [{ image: s.image, note: s.note }] : [])),
+  ];
+  const showArea = usesArea(category.slug, product.slug);
 
   return (
     <>
       <div className="border-b border-hairline bg-concrete">
-        <Container className="flex flex-wrap items-center gap-2 py-4 font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
-          <Link to="/products" className="hover:text-accent">Products</Link>
-          <span>/</span>
-          <Link to="/products/$category" params={{ category: category.slug }} className="hover:text-accent">
-            {category.name}
-          </Link>
-          <span>/</span>
-          <span className="text-foreground">{product.name}</span>
+        <Container>
+          <nav aria-label="Breadcrumb">
+            <ol className="flex flex-wrap items-center gap-x-2 py-2 text-[14px] text-muted-foreground">
+              <li>
+                <Link to="/products" className="inline-flex min-h-11 items-center hover:text-foreground hover:underline">
+                  Products
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <Link
+                  to="/products/$category"
+                  params={{ category: category.slug }}
+                  className="inline-flex min-h-11 items-center hover:text-foreground hover:underline"
+                >
+                  {category.name}
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-foreground">
+                {product.name}
+              </li>
+            </ol>
+          </nav>
         </Container>
       </div>
 
-      <Section className="py-14 md:py-20">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow">{category.name}</p>
-            <h1 className="mt-4 display-2">{product.name}</h1>
-            <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{product.summary}</p>
-            <p className="mt-5 leading-relaxed text-muted-foreground">{product.description}</p>
-
-            <div className="mt-9 flex flex-wrap gap-3">
-              <QuoteCTA label="Request a quote" product={product.name} />
-              <WhatsAppCTA product={product.name} />
-            </div>
-            <p className="mt-4 text-sm text-muted-foreground">
-              Or call <a href={site.phoneHref} className="font-semibold text-accent">{site.phone}</a>
-            </p>
+      <Section className="py-8 sm:py-12 lg:py-16">
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+          <div className="lg:order-2">
+            <ProductGallery name={product.name} photos={photos} />
           </div>
-          <div>
-            {product.gallery.length > 0 ? (
-              <Gallery images={product.gallery} alt={product.name} />
-            ) : (
-              <PhotoSlots slots={product.photoSlots} title={`${product.name} — photos`} />
-            )}
+          <div className="lg:order-1">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              {category.name} · Made in Nakuru
+            </p>
+            <h1 className="mt-3 font-display text-[2.25rem] font-extrabold uppercase leading-[0.98] tracking-[-0.01em] sm:text-[3.25rem]">
+              {product.name}
+            </h1>
+            <p className="mt-5 max-w-[60ch] text-[17px] leading-[1.5] text-muted-foreground sm:text-lg">
+              {product.summary}
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <WhatsAppPriceLink message={message} context={product.name} />
+              <WrittenQuoteButton product={product.name} />
+            </div>
+            <OrCall className="mt-3" />
           </div>
         </div>
       </Section>
 
-      <Section className="border-t border-hairline py-14 md:py-20">
-        <div className="grid gap-12 lg:grid-cols-3">
-          <div>
-            <p className="eyebrow">Applications</p>
-            <ul className="mt-5 space-y-3">
-              {product.applications.map((a) => (
-                <li key={a} className="border-b border-hairline pb-3 text-sm">{a}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="eyebrow">Available variants</p>
-            <ul className="mt-5 space-y-3">
-              {product.variants.map((v) => (
-                <li key={v} className="border-b border-hairline pb-3 text-sm">{v}</li>
-              ))}
-            </ul>
-            <p className="eyebrow mt-8">Sizes</p>
-            <ul className="mt-5 space-y-3">
-              {product.sizes.map((s) => (
-                <li key={s} className="border-b border-hairline pb-3 text-sm">{s}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="eyebrow">Specifications</p>
-            <div className="mt-5">
-              <SpecTable rows={product.specs} />
-            </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Published specifications are confirmed in writing at quotation stage for your specific order.
-            </p>
-          </div>
-        </div>
-      </Section>
+      <SectionTabs tabs={TABS} className="md:hidden" />
 
-      <Section className="bg-ink py-14 text-ink-foreground md:py-20">
-        <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <p className="eyebrow text-accent">Quality</p>
-            <h2 className="mt-4 display-2">Produced under one process.</h2>
-            <p className="mt-6 max-w-md leading-relaxed text-ink-foreground/70">
-              {product.name} is manufactured through the same controlled mixing, moulding, compaction and curing
-              sequence used across our range, so units are dimensionally consistent from batch to batch.
-            </p>
+      <Container className="pb-16 pt-8 sm:pt-10 md:pb-24">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_300px] lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-14">
+          <div className="min-w-0 space-y-14">
+            <section id="overview" tabIndex={-1} aria-labelledby="overview-h" className="scroll-mt-20 outline-none">
+              <h2 id="overview-h" className="font-display text-[1.75rem] font-extrabold leading-[1.05] sm:text-[2.25rem]">
+                Overview
+              </h2>
+              <p className="mt-4 max-w-[68ch] text-[16px] leading-relaxed lg:text-[17px]">{product.description}</p>
+              {product.applications.length ? (
+                <div className="mt-6">
+                  <h3 className="text-[14px] font-semibold">Used for</h3>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {product.applications.map((a) => (
+                      <li key={a} className="rounded-full border border-hairline bg-card px-3 py-1.5 text-[14px]">
+                        {a}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <PriceChecklist className="mt-8 rounded-[4px] border border-hairline bg-card p-4 sm:p-5 md:hidden" />
+              {showArea ? (
+                <div className="mt-6 max-w-md">
+                  <AreaCalculator product={product.name} />
+                </div>
+              ) : null}
+            </section>
+
+            <section id="specs" tabIndex={-1} aria-labelledby="specs-h" className="scroll-mt-20 outline-none">
+              <h2 id="specs-h" className="font-display text-[1.75rem] font-extrabold leading-[1.05] sm:text-[2.25rem]">
+                Specifications
+              </h2>
+              <div className="mt-5">
+                <SpecBlock product={product} />
+              </div>
+            </section>
+
+            <section aria-labelledby="quality-h" className="rounded-[4px] bg-ink p-6 text-ink-foreground sm:p-8">
+              <h2 id="quality-h" className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
+                Made the same way, every batch.
+              </h2>
+              <p className="mt-4 max-w-[60ch] leading-relaxed text-ink-foreground/85">
+                {product.name} is manufactured through the same controlled mixing, moulding, compaction and curing
+                sequence used across our range, so units are dimensionally consistent from batch to batch.
+              </p>
+              <Link
+                to="/quality"
+                className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                How we make it <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </section>
+
+            <section id="faqs" tabIndex={-1} aria-labelledby="faqs-h" className="scroll-mt-20 outline-none">
+              <h2 id="faqs-h" className="font-display text-[1.75rem] font-extrabold leading-[1.05] sm:text-[2.25rem]">
+                Questions about {product.name}
+              </h2>
+              <div className="mt-5">
+                <FaqList faqs={product.faqs} />
+              </div>
+            </section>
+          </div>
+
+          <aside aria-label={`Get a price for ${product.name}`} className="hidden md:block">
+            <div className="sticky top-[calc(var(--site-header-offset,0px)+1.5rem)] rounded-[4px] border border-hairline bg-card p-5 lg:p-6">
+              <p className="font-display text-xl font-extrabold leading-tight">Get a price for {product.name}</p>
+              <PriceChecklist className="mt-5" />
+              <div className="mt-6 grid gap-3">
+                <WhatsAppPriceLink message={message} context={product.name} />
+                <WrittenQuoteButton product={product.name} />
+              </div>
+              <OrCall className="mt-2" />
+            </div>
+          </aside>
+        </div>
+      </Container>
+
+      {related.length > 0 ? (
+        <Section className="border-t border-hairline bg-concrete py-12 md:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="font-display text-[1.75rem] font-extrabold leading-[1.05] sm:text-[2.25rem]">
+              More {category.name}
+            </h2>
             <Link
-              to="/quality"
-              className="mt-7 inline-block text-[12px] font-bold uppercase tracking-[0.12em] text-accent hover:underline"
+              to="/products/$category"
+              params={{ category: category.slug }}
+              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent-ink hover:underline"
             >
-              Quality & manufacturing →
+              See all {category.name} <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
-          <div>
-            <p className="eyebrow text-accent">Frequently asked</p>
-            <dl className="mt-5 divide-y divide-hairline-invert border-y border-hairline-invert">
-              {product.faqs.map((f) => (
-                <div key={f.q} className="py-5">
-                  <dt className="font-display text-base font-bold uppercase tracking-tight">{f.q}</dt>
-                  <dd className="mt-2 text-sm leading-relaxed text-ink-foreground/65">{f.a}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-      </Section>
-
-      {related.length > 0 && (
-        <Section className="py-14 md:py-20">
-          <p className="eyebrow">Related products</p>
-          <div className="mt-8 grid gap-px bg-hairline sm:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {related.map((r) => (
-              <Link
-                key={r.slug}
-                to="/products/$category/$product"
-                params={{ category: category.slug, product: r.slug }}
-                className="group bg-background p-6 transition-colors hover:bg-concrete"
-              >
-                {r.image ? (
-                  <img src={r.image} alt={r.name} loading="lazy"
-            decoding="async" className="aspect-4/3 w-full rounded-2xl object-cover" />
-                ) : (
-                  <div className="flex aspect-4/3 w-full items-center justify-center rounded-2xl border border-dashed border-hairline bg-concrete text-xs text-muted-foreground">Photo space reserved</div>
-                )}
-                <h3 className="mt-5 font-display text-base font-bold uppercase tracking-tight group-hover:text-accent">
-                  {r.name}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">{r.summary}</p>
-              </Link>
+              <li key={r.slug}>
+                <ProductCard
+                  product={{
+                    slug: r.slug,
+                    name: r.name,
+                    summary: r.summary,
+                    category: category.slug,
+                    applications: r.applications,
+                    image: r.image,
+                    imageNote: r.photoSlots[0]?.note,
+                  }}
+                />
+              </li>
             ))}
-          </div>
+          </ul>
         </Section>
-      )}
+      ) : null}
+
+      <Section className="py-12 md:py-16">
+        <WhatsAppPriceBanner
+          title={`Ready to order ${product.name}?`}
+          lead="Send the product, quantity and delivery town. Not sure how many? Send your plan or measurements and we'll work out the quantity."
+          message={message}
+          context={product.name}
+          product={product.name}
+          showCatalogue={false}
+        />
+      </Section>
     </>
   );
 }

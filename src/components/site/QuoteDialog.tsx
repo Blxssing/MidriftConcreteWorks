@@ -1,7 +1,17 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
-import { X, MessageCircle, Mail, MapPin, LocateFixed, Check, Loader2, Phone, ArrowLeft, FileDown } from "lucide-react";
+import {
+  X,
+  Mail,
+  MapPin,
+  LocateFixed,
+  Check,
+  Loader2,
+  Phone,
+  FileDown,
+  ChevronDown,
+} from "lucide-react";
 import { toast } from "sonner";
 import { categories } from "@/data/products";
 import { site, salesTeam } from "@/data/site";
@@ -21,6 +31,8 @@ import {
   quoteReceiptMessage,
 } from "@/lib/quote-shared";
 import type { ContactMethod, QuoteInput } from "@/lib/quote-shared";
+import { WhatsAppIcon } from "./SocialIcons";
+import type { QuotePrefill } from "./QuoteProvider";
 
 const DRAFT_KEY = "midrift:quote-draft";
 
@@ -28,57 +40,119 @@ const LocationPicker = lazy(() => import("./LocationPicker"));
 
 type Errors = Partial<Record<keyof QuoteInput, string | undefined>>;
 
-const field =
-  "w-full rounded-2xl border border-input bg-background px-4 py-3 text-[15px] outline-none transition-colors focus:border-accent focus-visible:ring-2 focus-visible:ring-accent";
-const errCls = "border-destructive focus:border-destructive";
-const labelCls = "mb-2 block text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground";
+/** Fields that live under "Add more details (optional)". */
+const OPTIONAL_FIELDS = [
+  "email",
+  "company",
+  "quantity",
+  "siteAccess",
+  "offloading",
+  "timeframe",
+  "notes",
+] as const satisfies readonly (keyof QuoteInput)[];
 
-const productOptions = categories.flatMap((c) => [c.name, ...c.products.map((p) => p.name)]).concat("Other");
+const field =
+  "block w-full min-h-12 rounded-md border border-input bg-background px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/20 disabled:opacity-60";
+const errCls = "border-destructive";
+const labelCls = "mb-1.5 block text-[15px] font-semibold text-foreground";
+const hintCls = "mt-1.5 text-[13px] text-muted-foreground";
+const errTextCls = "mt-1.5 text-[13px] font-medium text-destructive";
+const secondaryBtn =
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-input bg-card px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-concrete";
+
+const productOptions = categories
+  .flatMap((c) => [c.name, ...c.products.map((p) => p.name)])
+  .concat("Other");
+
+type FormState = {
+  fullName: string;
+  company: string;
+  phone: string;
+  email: string;
+  preferredContact: ContactMethod;
+  product: string;
+  quantity: string;
+  unit: string;
+  deliveryMode: "delivery" | "collection";
+  siteAccess: string;
+  offloading: string;
+  locationText: string;
+  timeframe: string;
+  notes: string;
+  website: string;
+};
+
+const emptyForm: FormState = {
+  fullName: "",
+  company: "",
+  phone: "",
+  email: "",
+  preferredContact: "whatsapp",
+  product: "",
+  quantity: "",
+  unit: "pieces",
+  deliveryMode: "delivery",
+  siteAccess: "",
+  offloading: "",
+  locationText: "",
+  timeframe: "",
+  notes: "",
+  website: "",
+};
+
+function hasOptionalValues(f: FormState) {
+  return (
+    !!(
+      f.email ||
+      f.company ||
+      f.quantity ||
+      f.siteAccess ||
+      f.offloading ||
+      f.timeframe ||
+      f.notes
+    ) ||
+    f.deliveryMode === "collection" ||
+    f.preferredContact !== "whatsapp"
+  );
+}
 
 export function QuoteDialog({
   open,
   product,
   sourcePage,
+  prefill,
   onClose,
 }: {
   open: boolean;
   product?: string | undefined;
   sourcePage?: string | undefined;
+  prefill?: QuotePrefill | undefined;
   onClose: () => void;
 }) {
   const submit = useServerFn(submitQuoteRequest);
   const fetchToken = useServerFn(getReatechFormToken);
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const idemKeyRef = useRef<string | null>(null);
   const tokenRef = useRef<{ token: string; issuedAt: number } | null>(null);
   const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
+  const [showDetails, setShowDetails] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [showPeople, setShowPeople] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | undefined>(undefined);
   const [notSureQty, setNotSureQty] = useState(false);
   const [pdfSaved, setPdfSaved] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [result, setResult] = useState<
-    { reference: string; syncStatus: string; whatsappMessage: string; emailSubject: string; emailBody: string } | null
-  >(null);
-  const [form, setForm] = useState({
-    fullName: "",
-    company: "",
-    phone: "",
-    email: "",
-    preferredContact: "whatsapp" as ContactMethod,
-    product: product ?? "",
-    quantity: "",
-    unit: "pieces",
-    deliveryMode: "delivery" as "delivery" | "collection",
-    siteAccess: "",
-    offloading: "",
-    locationText: "",
-    timeframe: "",
-    notes: "",
-    website: "",
-  });
+  const [result, setResult] = useState<{
+    reference: string;
+    syncStatus: string;
+    whatsappMessage: string;
+    emailSubject: string;
+    emailBody: string;
+  } | null>(null);
+  const [form, setForm] = useState<FormState>({ ...emptyForm, product: product ?? "" });
   const [consentContact, setConsentContact] = useState(false);
   const [consentMarketing, setConsentMarketing] = useState(false);
 
@@ -88,8 +162,10 @@ export function QuoteDialog({
 
   useEffect(() => {
     if (open) {
-      // Restore an unsent draft (survives refresh / lost connection).
-      let draft: Partial<typeof form> & { idem?: string } = {};
+      returnFocusRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      // Restore an unsent draft (survives refresh / lost connection), then apply any prefill.
+      let draft: Partial<FormState> & { idem?: string } = {};
       try {
         draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "{}");
       } catch {
@@ -97,8 +173,21 @@ export function QuoteDialog({
       }
       const { idem, ...draftFields } = draft;
       idemKeyRef.current = idem ?? crypto.randomUUID();
-      setForm((f) => ({ ...f, ...draftFields, product: product ?? draftFields.product ?? f.product, website: "" }));
+      const definedPrefill = Object.fromEntries(
+        Object.entries(prefill ?? {}).filter(([, v]) => typeof v === "string" && v.trim() !== ""),
+      ) as Partial<FormState>;
+      const next: FormState = {
+        ...form,
+        ...draftFields,
+        ...definedPrefill,
+        product: product ?? draftFields.product ?? form.product,
+        website: "",
+      };
+      setForm(next);
+      // Show the optional section straight away if it already holds answers.
+      setShowDetails(hasOptionalValues(next));
       setSubmitError(null);
+      setShowPeople(false);
       tokenRef.current = null;
       void fetchToken()
         .then((t) => {
@@ -107,11 +196,17 @@ export function QuoteDialog({
         .catch(() => {
           /* token is optional — the lead is still saved */
         });
-      track("quote_form_opened", { source_page: sourcePage ?? "unknown", product: product ?? "none" });
-      setTimeout(() => dialogRef.current?.querySelector<HTMLElement>("input,select,button")?.focus(), 60);
+      track("quote_form_opened", {
+        source_page: sourcePage ?? "unknown",
+        product: product ?? "none",
+      });
+      setTimeout(
+        () => dialogRef.current?.querySelector<HTMLElement>("input,select,button")?.focus(),
+        60,
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, product, sourcePage]);
+  }, [open, product, sourcePage, prefill]);
 
   useEffect(() => {
     if (!open || result) return;
@@ -123,21 +218,62 @@ export function QuoteDialog({
     }
   }, [form, open, result]);
 
+  // Escape closes, Tab stays inside the dialog, page scroll is locked and the
+  // mobile action bar is hidden (html[data-quote-open], styles.css).
   useEffect(() => {
     if (!open) return;
+    const root = document.documentElement;
+    root.setAttribute("data-quote-open", "");
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeRef.current();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const box = dialogRef.current;
+      if (!box) return;
+      const focusables = Array.from(
+        box.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (!focusables.length) return;
+      const first = focusables[0]!;
+      const last = focusables[focusables.length - 1]!;
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !box.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !box.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
+      root.removeAttribute("data-quote-open");
+      returnFocusRef.current?.focus?.();
     };
   }, [open, onClose]);
 
+  // Close from anywhere (Escape, backdrop, Close button): a finished request is cleared.
+  const closeRef = useRef<() => void>(onClose);
+  closeRef.current = () => {
+    if (sending) return;
+    if (result) {
+      setResult(null);
+      setPdfSaved(false);
+    }
+    onClose();
+  };
+
   const startedRef = useRef(false);
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => {
+  const set = (k: keyof FormState) => (e: { target: { value: string } }) => {
     if (!startedRef.current) {
       startedRef.current = true;
       track("quote_form_started", { source_page: sourcePage ?? "unknown" });
@@ -146,11 +282,14 @@ export function QuoteDialog({
     setErrors((p) => ({ ...p, [k]: undefined }));
   };
 
-  const mapsLink = useMemo(() => mapsLinkFor(coords?.lat, coords?.lng, form.locationText), [coords, form.locationText]);
+  const mapsLink = useMemo(
+    () => mapsLinkFor(coords?.lat, coords?.lng, form.locationText),
+    [coords, form.locationText],
+  );
 
   function useMyLocation() {
     if (!("geolocation" in navigator)) {
-      toast.error("Location isn't available on this device — please type it instead.");
+      toast.error("Location isn't available on this device. Please type it instead.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -158,9 +297,9 @@ export function QuoteDialog({
         setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
         setShowMap(true);
         track("location_selected", { method: "device" });
-        toast.success("Location selected ✓");
+        toast.success("Location selected");
       },
-      () => toast.error("We couldn't get your location. Please enter it manually."),
+      () => toast.error("We couldn't get your location. Please type it instead."),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   }
@@ -190,7 +329,11 @@ export function QuoteDialog({
       timeframe: form.timeframe,
       notes: form.notes,
       sourcePage: sourcePage ?? "unknown",
-      attribution: getAttribution({ page: sourcePage ?? window.location.pathname, product: form.product, cta: "quote_dialog" }),
+      attribution: getAttribution({
+        page: sourcePage ?? window.location.pathname,
+        product: form.product,
+        cta: "quote_dialog",
+      }),
       consentContact: consentContact as true,
       consentMarketing,
       ...(tok && tokenFresh ? { formToken: tok.token, tokenIssuedAt: tok.issuedAt } : {}),
@@ -205,6 +348,12 @@ export function QuoteDialog({
         if (!next[key]) next[key] = issue.message;
       }
       setErrors(next);
+      const optionalError = OPTIONAL_FIELDS.some((k) => next[k]);
+      if (optionalError) setShowDetails(true);
+      // Move focus to the first field with a problem.
+      setTimeout(() => {
+        dialogRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      }, 30);
       toast.error("Please check the highlighted fields.");
       return;
     }
@@ -225,19 +374,29 @@ export function QuoteDialog({
         /* ignore */
       }
       // Optional analytics must not put a saved quote into the failure path.
-      try { track("quote_form_submitted", {
-        source_page: sourcePage ?? "unknown",
-        product: form.product,
-        contact_method: form.preferredContact,
-        has_coordinates: !!coords,
-        delivery_mode: form.deliveryMode,
-        timeframe: form.timeframe || "unspecified",
-      }); } catch { /* receipt remains successful if an analytics provider fails */ }
+      try {
+        track("quote_form_submitted", {
+          source_page: sourcePage ?? "unknown",
+          product: form.product,
+          contact_method: form.preferredContact,
+          has_coordinates: !!coords,
+          delivery_mode: form.deliveryMode,
+          timeframe: form.timeframe || "unspecified",
+        });
+      } catch {
+        /* receipt remains successful if an analytics provider fails */
+      }
       void savePdf(res.reference);
+      setTimeout(
+        () => dialogRef.current?.querySelector<HTMLElement>("#quote-dialog-title")?.focus(),
+        30,
+      );
     } catch {
       // Draft + idempotency key are kept, so retrying never creates a duplicate.
-      setSubmitError("We couldn't send your request. Your details are kept — tap Send Quote to try again, or contact us on WhatsApp.");
-      toast.error("We couldn't submit your request right now. Please try again.");
+      setSubmitError(
+        "We couldn't send your request. Your details are saved on this screen. Tap \u201cSend my request\u201d to try again, or message us on WhatsApp.",
+      );
+      toast.error("We couldn't send your request right now. Please try again.");
     } finally {
       setSending(false);
     }
@@ -246,6 +405,7 @@ export function QuoteDialog({
   /** Builds and downloads the quotation PDF for a saved reference. */
   async function savePdf(reference: string) {
     try {
+      const link = mapsLinkFor(coords?.lat ?? null, coords?.lng ?? null, form.locationText);
       await downloadQuotationPdf({
         reference,
         fullName: form.fullName,
@@ -258,31 +418,34 @@ export function QuoteDialog({
             ? { quantityLabel: `${form.quantity} ${form.unit}` }
             : {}),
         locationText: form.locationText,
-        ...(mapsLinkFor(coords?.lat ?? null, coords?.lng ?? null, form.locationText)
-          ? { mapsLink: mapsLinkFor(coords?.lat ?? null, coords?.lng ?? null, form.locationText)! }
-          : {}),
+        ...(link ? { mapsLink: link } : {}),
         ...(form.timeframe ? { timeframe: form.timeframe } : {}),
         ...(form.notes ? { notes: form.notes } : {}),
       });
       setPdfSaved(true);
-      toast.success("Quotation PDF downloaded ✓");
+      toast.success("PDF copy of your request downloaded");
     } catch {
       toast.error("Couldn't create the PDF. You can still send your request.");
     }
   }
 
-  /** Closes the dialog and returns the visitor to the home page. */
+  /** Closes the success screen (the visitor stays on the page they were on). */
   function finish() {
     setResult(null);
     setPdfSaved(false);
     onClose();
+  }
+
+  /** Closes the dialog and returns the visitor to the home page. */
+  function finishHome() {
+    finish();
     void navigate({ to: "/" });
   }
 
   if (!open) return null;
 
   const pdfNote = result
-    ? `\n\nA PDF copy of this request (${quotationFileName(result.reference)}) has been downloaded on my device — I will attach it here.`
+    ? `\n\nA PDF copy of this request (${quotationFileName(result.reference)}) has been downloaded on my device. I will attach it here.`
     : "";
   const waHrefFor = (number: string) =>
     result
@@ -294,306 +457,597 @@ export function QuoteDialog({
       )}`
     : "#";
 
+  const describedBy = (id: string, hasError: boolean, hint?: string) =>
+    [hint, hasError ? `${id}-err` : undefined].filter(Boolean).join(" ") || undefined;
+
+  const productInList = !form.product || productOptions.includes(form.product);
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-foreground/40 p-0 backdrop-blur-sm sm:items-center sm:p-6 print:hidden">
+    <div
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-ink/50 p-0 sm:items-center sm:p-6 print:hidden"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) closeRef.current();
+      }}
+    >
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="quote-dialog-title"
+        aria-describedby="quote-dialog-intro"
         data-cta-zone="quote-dialog"
-        className="liquid-glass liquid-sheen relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-[28px] bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl sm:max-h-[88dvh] sm:rounded-[28px] sm:p-6 md:p-9"
+        className="raised relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-md border border-hairline bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-card-foreground sm:max-h-[88dvh] sm:rounded-md sm:p-7 md:p-8"
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="flex items-start justify-between gap-4">
+          {result ? (
+            <div className="flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-full bg-success text-white">
+                <Check className="size-5" aria-hidden="true" />
+              </span>
+              <h2 id="quote-dialog-title" tabIndex={-1} className="display-3 outline-none">
+                Request received
+              </h2>
+            </div>
+          ) : (
+            <h2 id="quote-dialog-title" tabIndex={-1} className="display-3 pt-2 outline-none">
+              Request a written quote
+            </h2>
+          )}
           <button
             type="button"
-            onClick={() => (result ? finish() : onClose())}
-            aria-label="Return to the website"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline px-4 py-2.5 text-[13px] font-semibold transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <ArrowLeft className="size-4" aria-hidden="true" /> Return
-          </button>
-          <button
-            type="button"
-            onClick={() => { setResult(null); onClose(); }}
-            aria-label="Close the quote request form"
-            className="flex size-11 items-center justify-center rounded-full border border-hairline transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            onClick={() => closeRef.current()}
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-input px-3 text-[15px] font-semibold transition-colors hover:bg-concrete"
           >
             <X className="size-5" aria-hidden="true" />
+            Close
           </button>
         </div>
 
-
         {result ? (
           <div>
-            <div className="flex size-12 items-center justify-center rounded-full bg-accent/15 text-accent">
-              <Check className="size-6" aria-hidden="true" />
-            </div>
-            <h2 id="quote-dialog-title" className="mt-5 font-display text-2xl tracking-tight">
-              Request Received ✓
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground" role="status">
+            <p
+              id="quote-dialog-intro"
+              className="mt-4 text-[15px] text-muted-foreground"
+              role="status"
+            >
               Thank you. {quoteReceiptMessage(result.syncStatus)}
             </p>
-            <p className="mt-4 rounded-2xl border border-hairline bg-background px-4 py-3 font-mono text-sm">
-              Reference: <strong>{result.reference}</strong>
+            <p className="mt-4 rounded-md border border-hairline bg-background px-4 py-3 text-[15px]">
+              Reference: <strong className="font-mono tnum">{result.reference}</strong>
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Price: quotation required — our team will confirm pricing, availability and delivery in writing.
+            <p className="mt-2 text-[13px] text-muted-foreground">
+              We confirm price, availability and delivery in writing.
             </p>
+
+            <a
+              href={waHrefFor(site.whatsapp)}
+              target="_blank"
+              rel="noreferrer"
+              onClick={() => {
+                track("whatsapp_sales_clicked", { stage: "success", rep: "Sales line" });
+                finish();
+              }}
+              className="wa-btn mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-semibold"
+            >
+              <WhatsAppIcon />
+              Send to sales on WhatsApp
+            </a>
+            <p className="mt-2 text-center text-[13px] text-muted-foreground tnum">
+              Opens WhatsApp to {site.whatsappDisplay} with your request filled in. You press send.
+            </p>
+
             <button
               type="button"
               onClick={() => result && void savePdf(result.reference)}
-              className="liquid-glass liquid-btn mt-5 flex min-h-12 w-full items-center justify-center gap-2 px-6 py-4 text-[14px] font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className={`${secondaryBtn} mt-4 w-full`}
             >
               <FileDown className="size-5" aria-hidden="true" />
-              {pdfSaved ? "Download the quotation PDF again" : "Download your quotation PDF"}
+              {pdfSaved ? "Download the PDF copy again" : "Download a PDF copy"}
             </button>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Attach the downloaded PDF to your WhatsApp or email message so our team has every detail in writing.
+            <p className="mt-2 text-[13px] text-muted-foreground">
+              Attach the PDF to your WhatsApp or email message so our team has every detail in
+              writing.
             </p>
-            <p className="mt-5 text-sm font-semibold">
-              Choose the salesperson you'd like to send your quotation to:
-            </p>
-            <div className="mt-4 grid gap-2.5">
-              {salesTeam.map((rep) => (
-                <a
-                  key={rep.whatsapp}
-                  href={waHrefFor(rep.whatsapp)}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={() => {
-                    track("whatsapp_sales_clicked", { stage: "success", rep: rep.name });
-                    finish();
-                  }}
-                  className="wa-btn flex min-h-12 items-center justify-between gap-3 rounded-full px-5 py-3.5 text-left text-[14px] font-bold tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                >
-                  <span className="flex items-center gap-2">
-                    <MessageCircle className="size-5 shrink-0" aria-hidden="true" />
-                    {rep.name}
-                    <span className="text-[12px] font-medium opacity-80">· {rep.role}</span>
-                  </span>
-                  <span className="text-[12px] font-semibold opacity-90">{rep.phone}</span>
-                </a>
-              ))}
+
+            <div className="mt-6 border-t border-hairline pt-4">
+              <button
+                type="button"
+                aria-expanded={showPeople}
+                aria-controls="quote-people"
+                onClick={() => setShowPeople((v) => !v)}
+                className="flex min-h-12 w-full items-center justify-between gap-3 text-left text-[15px] font-semibold"
+              >
+                Choose a different person
+                <ChevronDown
+                  className={`size-5 transition-transform duration-150 ${showPeople ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+              <ul id="quote-people" hidden={!showPeople} className="mt-2 grid gap-2">
+                {salesTeam.map((rep) => (
+                  <li key={rep.whatsapp}>
+                    <a
+                      href={waHrefFor(rep.whatsapp)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => {
+                        track("whatsapp_sales_clicked", { stage: "success", rep: rep.name });
+                        finish();
+                      }}
+                      className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-input bg-background px-4 py-2 text-[15px] transition-colors hover:bg-concrete"
+                    >
+                      <span className="flex items-center gap-2">
+                        <WhatsAppIcon className="size-5 text-whatsapp" />
+                        <span className="font-semibold">{rep.name}</span>
+                        <span className="text-[13px] text-muted-foreground">{rep.role}</span>
+                      </span>
+                      <span className="text-[13px] font-medium text-muted-foreground tnum">
+                        {rep.phone}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="mt-3 flex flex-col gap-3">
+
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 href={mailHref}
                 onClick={() => {
                   track("email_sales_clicked", { stage: "success" });
                   finish();
                 }}
-                className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-hairline px-6 py-4 text-center text-[14px] font-bold tracking-tight transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className={secondaryBtn}
               >
                 <Mail className="size-5" aria-hidden="true" />
-                Continue to Email to send the quotation
+                Send by email instead
+              </a>
+              <a href={site.phoneHref} className={`${secondaryBtn} tnum`}>
+                <Phone className="size-5" aria-hidden="true" /> Call {site.phone}
               </a>
             </div>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <a
-                href={site.phoneHref}
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline px-5 py-3 text-[13px] font-semibold hover:border-accent hover:text-accent"
-              >
-                <Phone className="size-4" aria-hidden="true" /> {site.phone}
-              </a>
-              <button
-                type="button"
-                onClick={finish}
-                className="inline-flex min-h-11 items-center rounded-full px-5 py-3 text-[13px] font-semibold text-muted-foreground hover:text-foreground"
-              >
-                Return to home page
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={finishHome}
+              className="mt-3 inline-flex min-h-11 items-center text-[15px] font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Return to home page
+            </button>
           </div>
         ) : (
           <form onSubmit={onSubmit} noValidate>
-            <p className="eyebrow">Sales</p>
-            <h2 id="quote-dialog-title" className="mt-3 font-display text-2xl tracking-tight">
-              Request a Quote
-            </h2>
-            <p className="mt-3 text-sm text-muted-foreground">
-              Share a few details about your project and our sales team will get back to you with pricing, availability
-              and delivery.
+            <p id="quote-dialog-intro" className="mt-2 text-[15px] text-muted-foreground">
+              Tell us what you need. We reply with price, lead time and delivery cost.
+            </p>
+            <p className="mt-1 text-[13px] text-muted-foreground">
+              Fields marked <span aria-hidden="true">*</span>
+              <span className="sr-only">with an asterisk</span> are required.
             </p>
 
-            <div className="mt-7 grid gap-5 sm:grid-cols-2">
+            <div className="mt-6 grid gap-5 sm:grid-cols-2">
               <div>
-                <label className={labelCls} htmlFor="qd-name">Full name *</label>
-                <input id="qd-name" className={`${field} ${errors.fullName ? errCls : ""}`} value={form.fullName} onChange={set("fullName")} aria-invalid={!!errors.fullName} autoComplete="name" />
-                {errors.fullName && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.fullName}</p>}
+                <label className={labelCls} htmlFor="qd-name">
+                  Your name <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="qd-name"
+                  required
+                  className={`${field} ${errors.fullName ? errCls : ""}`}
+                  value={form.fullName}
+                  onChange={set("fullName")}
+                  aria-invalid={!!errors.fullName}
+                  aria-describedby={describedBy("qd-name", !!errors.fullName)}
+                  autoComplete="name"
+                />
+                {errors.fullName && (
+                  <p id="qd-name-err" className={errTextCls}>
+                    {errors.fullName}
+                  </p>
+                )}
               </div>
               <div>
-                <label className={labelCls} htmlFor="qd-phone">Phone *</label>
-                <input id="qd-phone" type="tel" inputMode="tel" placeholder="07XX XXX XXX" className={`${field} ${errors.phone ? errCls : ""}`} value={form.phone} onChange={set("phone")} aria-invalid={!!errors.phone} autoComplete="tel" />
-                {errors.phone && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.phone}</p>}
-              </div>
-              <div>
-                <label className={labelCls} htmlFor="qd-email">Email (optional)</label>
-                <input id="qd-email" type="email" className={`${field} ${errors.email ? errCls : ""}`} value={form.email} onChange={set("email")} autoComplete="email" />
-                {errors.email && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.email}</p>}
-              </div>
-              <div>
-                <label className={labelCls} htmlFor="qd-company">Company (optional)</label>
-                <input id="qd-company" className={field} value={form.company} onChange={set("company")} autoComplete="organization" />
-              </div>
-              <div>
-                <label className={labelCls} htmlFor="qd-contact">Preferred contact method</label>
-                <select id="qd-contact" className={field} value={form.preferredContact} onChange={set("preferredContact")}>
-                  <option value="whatsapp">WhatsApp</option>
-                  <option value="phone">Phone call</option>
-                  <option value="email">Email</option>
-                </select>
+                <label className={labelCls} htmlFor="qd-phone">
+                  Phone number <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="qd-phone"
+                  required
+                  type="tel"
+                  inputMode="tel"
+                  className={`${field} tnum ${errors.phone ? errCls : ""}`}
+                  value={form.phone}
+                  onChange={set("phone")}
+                  aria-invalid={!!errors.phone}
+                  aria-describedby={describedBy("qd-phone", !!errors.phone, "qd-phone-hint")}
+                  autoComplete="tel"
+                />
+                <p id="qd-phone-hint" className={hintCls}>
+                  Format: 07XX XXX XXX
+                </p>
+                {errors.phone && (
+                  <p id="qd-phone-err" className={errTextCls}>
+                    {errors.phone}
+                  </p>
+                )}
               </div>
 
               <div className="sm:col-span-2">
-                <label className={labelCls} htmlFor="qd-product">Product interested in *</label>
-                <select id="qd-product" className={`${field} ${errors.product ? errCls : ""}`} value={form.product} onChange={set("product")} aria-invalid={!!errors.product}>
-                  <option value="">Select a product</option>
+                <label className={labelCls} htmlFor="qd-product">
+                  Product <span aria-hidden="true">*</span>
+                </label>
+                <select
+                  id="qd-product"
+                  required
+                  className={`${field} ${errors.product ? errCls : ""}`}
+                  value={form.product}
+                  onChange={set("product")}
+                  aria-invalid={!!errors.product}
+                  aria-describedby={describedBy("qd-product", !!errors.product)}
+                >
+                  <option value="">Choose a product</option>
+                  {!productInList && <option value={form.product}>{form.product}</option>}
                   {productOptions.map((p) => (
-                    <option key={p} value={p}>{p}</option>
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
                   ))}
                 </select>
-                {errors.product && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.product}</p>}
+                {errors.product && (
+                  <p id="qd-product-err" className={errTextCls}>
+                    {errors.product}
+                  </p>
+                )}
               </div>
 
               <div className="sm:col-span-2">
-                <label className={labelCls} htmlFor="qd-qty">Estimated quantity</label>
-                <div className="flex gap-2">
-                  <input id="qd-qty" inputMode="decimal" placeholder="e.g. 500" disabled={notSureQty} className={`${field} ${errors.quantity ? errCls : ""}`} value={form.quantity} onChange={set("quantity")} />
-                  <select aria-label="Quantity unit" disabled={notSureQty} className={`${field} w-44`} value={form.unit} onChange={set("unit")}>
-                    {quantityUnits.map((u) => (
-                      <option key={u} value={u}>{u}</option>
+                <label className={labelCls} htmlFor="qd-loc">
+                  Site location <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="qd-loc"
+                  required
+                  className={`${field} ${errors.locationText ? errCls : ""}`}
+                  value={form.locationText}
+                  onChange={set("locationText")}
+                  aria-invalid={!!errors.locationText}
+                  aria-describedby={describedBy("qd-loc", !!errors.locationText, "qd-loc-hint")}
+                  autoComplete="address-level2"
+                />
+                <p id="qd-loc-hint" className={hintCls}>
+                  Town, estate or site name. If you will collect from our yard, tell us where your
+                  project is.
+                </p>
+                {errors.locationText && (
+                  <p id="qd-loc-err" className={errTextCls}>
+                    {errors.locationText}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Optional details */}
+            <div className="mt-6 border-y border-hairline">
+              <button
+                type="button"
+                aria-expanded={showDetails}
+                aria-controls="qd-details"
+                onClick={() => setShowDetails((v) => !v)}
+                className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left text-[15px] font-semibold"
+              >
+                Add more details (optional)
+                <ChevronDown
+                  className={`size-5 transition-transform duration-150 ${showDetails ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <div
+                id="qd-details"
+                hidden={!showDetails}
+                className="grid gap-5 pb-6 pt-2 sm:grid-cols-2"
+              >
+                <div className="sm:col-span-2">
+                  <label className={labelCls} htmlFor="qd-qty">
+                    Quantity
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="qd-qty"
+                      inputMode="decimal"
+                      placeholder="e.g. 500"
+                      disabled={notSureQty}
+                      className={`${field} min-w-0 flex-1 tnum ${errors.quantity ? errCls : ""}`}
+                      value={form.quantity}
+                      onChange={set("quantity")}
+                      aria-invalid={!!errors.quantity}
+                      aria-describedby={describedBy("qd-qty", !!errors.quantity)}
+                    />
+                    <select
+                      aria-label="Quantity unit"
+                      disabled={notSureQty}
+                      className={`${field} w-40 shrink-0 sm:w-44`}
+                      value={form.unit}
+                      onChange={set("unit")}
+                    >
+                      {quantityUnits.map((u) => (
+                        <option key={u} value={u}>
+                          {u}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <label className="mt-2 flex min-h-11 items-center gap-2.5 text-[15px] text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      className="size-5 accent-[var(--ink)]"
+                      checked={notSureQty}
+                      onChange={(e) => setNotSureQty(e.target.checked)}
+                    />
+                    I'm not sure yet
+                  </label>
+                  {errors.quantity && (
+                    <p id="qd-qty-err" className={errTextCls}>
+                      {errors.quantity}
+                    </p>
+                  )}
+                </div>
+
+                <fieldset className="sm:col-span-2">
+                  <legend className={labelCls}>Delivery or collection</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {(["delivery", "collection"] as const).map((m) => (
+                      <label
+                        key={m}
+                        className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-md border px-3.5 text-[15px] ${
+                          form.deliveryMode === m ? "border-foreground bg-concrete" : "border-input"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="qd-mode"
+                          value={m}
+                          checked={form.deliveryMode === m}
+                          onChange={set("deliveryMode")}
+                          className="size-5 accent-[var(--ink)]"
+                        />
+                        {m === "delivery" ? "Deliver to my site" : "I'll collect from the yard"}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                {form.deliveryMode === "delivery" && (
+                  <>
+                    <div>
+                      <label className={labelCls} htmlFor="qd-access">
+                        Vehicle access to site
+                      </label>
+                      <select
+                        id="qd-access"
+                        className={field}
+                        value={form.siteAccess}
+                        onChange={set("siteAccess")}
+                      >
+                        <option value="">Choose</option>
+                        {siteAccessOptions.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelCls} htmlFor="qd-offload">
+                        Offloading help needed?
+                      </label>
+                      <select
+                        id="qd-offload"
+                        className={field}
+                        value={form.offloading}
+                        onChange={set("offloading")}
+                      >
+                        <option value="">Choose</option>
+                        {offloadingOptions.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </>
+                )}
+
+                <div className="sm:col-span-2">
+                  <p className={labelCls}>Pin your site on a map</p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      aria-expanded={showMap}
+                      onClick={() => {
+                        setShowMap((s) => !s);
+                        track("quote_cta_clicked", { action: "open_map" });
+                      }}
+                      className={secondaryBtn}
+                    >
+                      <MapPin className="size-4" aria-hidden="true" />{" "}
+                      {showMap ? "Hide map" : "Choose on map"}
+                    </button>
+                    <button type="button" onClick={useMyLocation} className={secondaryBtn}>
+                      <LocateFixed className="size-4" aria-hidden="true" /> Use my current location
+                    </button>
+                  </div>
+                  {showMap && (
+                    <div className="mt-3">
+                      <Suspense fallback={<div className="h-64 rounded-md bg-concrete" />}>
+                        <LocationPicker
+                          value={coords}
+                          onPick={(c) => {
+                            setCoords(c);
+                            track("location_selected", { method: "map" });
+                          }}
+                        />
+                      </Suspense>
+                    </div>
+                  )}
+                  {coords && (
+                    <p className="mt-2 text-[13px] font-medium text-success">
+                      Location selected.{" "}
+                      <a
+                        href={mapsLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline underline-offset-4"
+                      >
+                        View on Google Maps
+                      </a>
+                    </p>
+                  )}
+                  <p className={hintCls}>
+                    We use your location only to plan delivery. Typing the town or estate is enough.
+                  </p>
+                </div>
+
+                <div>
+                  <label className={labelCls} htmlFor="qd-when">
+                    When do you need it?
+                  </label>
+                  <select
+                    id="qd-when"
+                    className={field}
+                    value={form.timeframe}
+                    onChange={set("timeframe")}
+                  >
+                    <option value="">Choose</option>
+                    {timeframes.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
                     ))}
                   </select>
                 </div>
-                <label className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
-                  <input type="checkbox" className="size-4 accent-[var(--accent-raw,#e2571f)]" checked={notSureQty} onChange={(e) => setNotSureQty(e.target.checked)} />
-                  I'm not sure yet
-                </label>
-                {errors.quantity && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.quantity}</p>}
-              </div>
-
-              <fieldset className="sm:col-span-2">
-                <legend className={labelCls}>Delivery or collection</legend>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {(["delivery", "collection"] as const).map((m) => (
-                    <label key={m} className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl border px-4 py-3 text-sm ${form.deliveryMode === m ? "border-accent" : "border-input"}`}>
-                      <input type="radio" name="qd-mode" value={m} checked={form.deliveryMode === m} onChange={set("deliveryMode")} className="size-4" />
-                      {m === "delivery" ? "Deliver to my site" : "I'll collect from the yard"}
-                    </label>
-                  ))}
+                <div>
+                  <label className={labelCls} htmlFor="qd-contact">
+                    How should we reply?
+                  </label>
+                  <select
+                    id="qd-contact"
+                    className={field}
+                    value={form.preferredContact}
+                    onChange={set("preferredContact")}
+                  >
+                    <option value="whatsapp">WhatsApp</option>
+                    <option value="phone">Phone call</option>
+                    <option value="email">Email</option>
+                  </select>
                 </div>
-              </fieldset>
 
-              {form.deliveryMode === "delivery" && (
-                <>
-                  <div>
-                    <label className={labelCls} htmlFor="qd-access">Vehicle / site access</label>
-                    <select id="qd-access" className={field} value={form.siteAccess} onChange={set("siteAccess")}>
-                      <option value="">Select access</option>
-                      {siteAccessOptions.map((o) => (
-                        <option key={o} value={o}>{o}</option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={labelCls} htmlFor="qd-offload">Offloading help needed?</label>
-                    <select id="qd-offload" className={field} value={form.offloading} onChange={set("offloading")}>
-                      <option value="">Select</option>
-                      {offloadingOptions.map((o) => (
-                        <option key={o} value={o}>{o}</option>
-                      ))}
-                    </select>
-                  </div>
-                </>
-              )}
-
-              <div className="sm:col-span-2">
-                <label className={labelCls} htmlFor="qd-loc">{form.deliveryMode === "delivery" ? "Where should we deliver / where is your project? *" : "Where is your project? *"}</label>
-                <input id="qd-loc" className={`${field} ${errors.locationText ? errCls : ""}`} placeholder="Town, estate or site name" value={form.locationText} onChange={set("locationText")} aria-invalid={!!errors.locationText} />
-                {errors.locationText && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.locationText}</p>}
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => { setShowMap((s) => !s); track("quote_cta_clicked", { action: "open_map" }); }} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline px-4 py-2.5 text-[13px] font-semibold hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                    <MapPin className="size-4" aria-hidden="true" /> {showMap ? "Hide map" : "Select location on map"}
-                  </button>
-                  <button type="button" onClick={useMyLocation} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline px-4 py-2.5 text-[13px] font-semibold hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
-                    <LocateFixed className="size-4" aria-hidden="true" /> Use my current location
-                  </button>
+                <div>
+                  <label className={labelCls} htmlFor="qd-email">
+                    Email
+                  </label>
+                  <input
+                    id="qd-email"
+                    type="email"
+                    className={`${field} ${errors.email ? errCls : ""}`}
+                    value={form.email}
+                    onChange={set("email")}
+                    aria-invalid={!!errors.email}
+                    aria-describedby={describedBy("qd-email", !!errors.email)}
+                    autoComplete="email"
+                  />
+                  {errors.email && (
+                    <p id="qd-email-err" className={errTextCls}>
+                      {errors.email}
+                    </p>
+                  )}
                 </div>
-                {showMap && (
-                  <div className="mt-3">
-                    <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-concrete" />}>
-                      <LocationPicker value={coords} onPick={(c) => { setCoords(c); track("location_selected", { method: "map" }); }} />
-                    </Suspense>
-                  </div>
-                )}
-                {coords && (
-                  <p className="mt-2 text-xs font-medium text-accent">
-                    Location selected ✓ —{" "}
-                    <a href={mapsLink} target="_blank" rel="noreferrer" className="underline">
-                      view on Google Maps
-                    </a>
-                  </p>
-                )}
-                <p className="mt-2 text-xs text-muted-foreground">
-                  We use your location only to help our sales team understand your delivery / project location. Typing it
-                  manually is always enough.
-                </p>
-              </div>
+                <div>
+                  <label className={labelCls} htmlFor="qd-company">
+                    Company
+                  </label>
+                  <input
+                    id="qd-company"
+                    className={field}
+                    value={form.company}
+                    onChange={set("company")}
+                    autoComplete="organization"
+                  />
+                </div>
 
-              <div className="sm:col-span-2">
-                <label className={labelCls} htmlFor="qd-when">When do you need the products?</label>
-                <select id="qd-when" className={field} value={form.timeframe} onChange={set("timeframe")}>
-                  <option value="">Select a timeframe</option>
-                  {timeframes.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                </select>
-              </div>
+                <div className="sm:col-span-2">
+                  <label className={labelCls} htmlFor="qd-notes">
+                    Anything else we should know?
+                  </label>
+                  <textarea
+                    id="qd-notes"
+                    rows={3}
+                    className={`${field} py-3 ${errors.notes ? errCls : ""}`}
+                    placeholder="Sizes, colours, your plan or measurements, questions."
+                    value={form.notes}
+                    onChange={set("notes")}
+                    aria-invalid={!!errors.notes}
+                    aria-describedby={describedBy("qd-notes", !!errors.notes)}
+                  />
+                  {errors.notes && (
+                    <p id="qd-notes-err" className={errTextCls}>
+                      {errors.notes}
+                    </p>
+                  )}
+                </div>
 
-              <div className="sm:col-span-2">
-                <label className={labelCls} htmlFor="qd-notes">Tell us about your project (optional)</label>
-                <textarea id="qd-notes" rows={3} className={`${field} ${errors.notes ? errCls : ""}`} placeholder="Optional — briefly tell us what you need, your project requirements, or any questions you have." value={form.notes} onChange={set("notes")} />
-
-                {errors.notes && <p className="mt-1.5 text-xs font-medium text-destructive">{errors.notes}</p>}
-              </div>
-
-              <div className="sm:col-span-2 space-y-3 rounded-2xl border border-hairline p-4">
-                <label className="flex items-start gap-3 text-sm">
+                <label className="flex items-start gap-3 text-[15px] text-muted-foreground sm:col-span-2">
                   <input
                     type="checkbox"
-                    className="mt-0.5 size-4 shrink-0"
-                    checked={consentContact}
-                    onChange={(e) => { setConsentContact(e.target.checked); setErrors((p) => ({ ...p, consentContact: undefined })); }}
-                    aria-invalid={!!errors.consentContact}
-                    aria-describedby={errors.consentContact ? "qd-consent-err" : undefined}
+                    className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+                    checked={consentMarketing}
+                    onChange={(e) => setConsentMarketing(e.target.checked)}
                   />
-                  <span>
-                    I agree that Midrift Concrete Works may store these details and contact me about this quotation request. *
-                  </span>
-                </label>
-                {errors.consentContact && <p id="qd-consent-err" className="text-xs font-medium text-destructive">{errors.consentContact}</p>}
-                <label className="flex items-start gap-3 text-sm text-muted-foreground">
-                  <input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={consentMarketing} onChange={(e) => setConsentMarketing(e.target.checked)} />
-                  <span>Optional: send me occasional product updates and offers.</span>
+                  <span>Send me occasional product updates and offers.</span>
                 </label>
               </div>
-
-              <input
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                className="hidden"
-                value={form.website}
-                onChange={set("website")}
-              />
             </div>
 
+            <div className="mt-5">
+              <label className="flex items-start gap-3 text-[15px]">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-5 shrink-0 accent-[var(--ink)]"
+                  checked={consentContact}
+                  onChange={(e) => {
+                    setConsentContact(e.target.checked);
+                    setErrors((p) => ({ ...p, consentContact: undefined }));
+                  }}
+                  aria-invalid={!!errors.consentContact}
+                  aria-describedby={errors.consentContact ? "qd-consent-err" : undefined}
+                />
+                <span>
+                  I agree that Midrift Concrete Works may store these details and contact me about
+                  this request. <span aria-hidden="true">*</span>
+                </span>
+              </label>
+              {errors.consentContact && (
+                <p id="qd-consent-err" className={errTextCls}>
+                  {errors.consentContact}
+                </p>
+              )}
+            </div>
+
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+              value={form.website}
+              onChange={set("website")}
+            />
+
             {submitError && (
-              <p role="alert" className="mt-6 rounded-2xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+              <p
+                role="alert"
+                className="mt-5 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-[15px] text-destructive"
+              >
                 {submitError}
               </p>
             )}
@@ -601,13 +1055,14 @@ export function QuoteDialog({
             <button
               type="submit"
               disabled={sending}
-              className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-8 py-4 text-[13px] font-bold uppercase tracking-[0.12em] text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground disabled:opacity-60"
+              className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 text-[16px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
             >
-              {sending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-              {sending ? "Sending…" : "Send Quote"}
+              {sending && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
+              {sending ? "Sending…" : "Send my request"}
             </button>
-            <p className="mt-3 text-center text-xs text-muted-foreground">
-              Pressing “Send Quote” saves your request, then you choose which salesperson to send it to on WhatsApp — or continue by email.
+            <p className="mt-3 text-center text-[13px] text-muted-foreground">
+              We save your request with a reference number. Next, send it to our sales team on
+              WhatsApp or by email.
             </p>
           </form>
         )}

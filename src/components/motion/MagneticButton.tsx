@@ -23,7 +23,7 @@ export function MagneticButton({
     const el = ref.current;
     if (!el) return;
     if (
-      window.matchMedia("(pointer: coarse)").matches ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
       return;
