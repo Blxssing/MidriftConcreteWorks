@@ -54,7 +54,7 @@ function LeadsPage() {
       <Section>
         <Container>
           <div className="soft-card mx-auto max-w-lg border border-hairline bg-card p-8 text-center">
-            <ShieldAlert className="mx-auto size-8 text-accent" aria-hidden="true" />
+            <ShieldAlert className="mx-auto size-8 text-accent-ink" aria-hidden="true" />
             <h1 className="mt-4 font-display text-2xl">Staff access required</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Your account doesn't have a staff role yet. Ask the Midrift administrator to grant you access.
@@ -140,7 +140,7 @@ function LeadsPage() {
                     <div>{l.delivery_mode === "collection" ? "Collection" : "Delivery"}</div>
                     <div>{l.location_text}</div>
                     {l.maps_link && (
-                      <a href={l.maps_link} target="_blank" rel="noreferrer" className="text-accent underline">
+                      <a href={l.maps_link} target="_blank" rel="noreferrer" className="text-accent-ink underline">
                         Map
                       </a>
                     )}
@@ -178,7 +178,7 @@ function LeadsPage() {
                           type="button"
                           onClick={() => onRetry(l.id)}
                           disabled={busy === l.id}
-                          className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 font-semibold hover:border-accent hover:text-accent"
+                          className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 font-semibold hover:border-accent hover:text-accent-ink"
                         >
                           <RefreshCw className="size-3.5" aria-hidden="true" /> Retry
                         </button>

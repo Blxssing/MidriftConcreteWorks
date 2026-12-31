@@ -58,18 +58,18 @@ export function HomeFaq({ className }: { className?: string }) {
     <section id="faq" aria-labelledby="home-faq-title" className={cn("scroll-mt-32 bg-concrete", sectionY, className)}>
       <Wrap className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-16">
         <Heading id="home-faq-title" eyebrow="Questions" title="Before you order." className="lg:sticky lg:top-36 lg:self-start" />
-        <ul className="mt-8 divide-y divide-hairline border-y border-hairline lg:mt-0">
+        <ul className="mt-8 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-card lg:mt-0">
           {homeFaqs.map((f) => (
             <li key={f.q}>
               <details className="group">
-                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-bold leading-snug focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-display text-lg font-bold leading-snug lg:px-7 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground [&::-webkit-details-marker]:hidden">
                   {f.q}
                   <ChevronDown
                     className="size-5 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
                     aria-hidden="true"
                   />
                 </summary>
-                <p className="max-w-[68ch] pb-5 text-[16px] leading-relaxed text-muted-foreground">{f.a}</p>
+                <p className="max-w-[68ch] px-5 pb-5 text-[16px] lg:px-7 leading-relaxed text-muted-foreground">{f.a}</p>
               </details>
             </li>
           ))}

@@ -40,13 +40,13 @@ export function ProductBento() {
           </Link>
         </div>
 
-        <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:auto-rows-[220px] lg:grid-cols-4 xl:auto-rows-[250px]">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:gap-5 lg:auto-rows-[220px] lg:grid-cols-4 xl:auto-rows-[250px]">
           {list.map((c) => (
             <li key={c.slug} className={cn("min-w-0", span[c.slug])}>
               <Link
                 to="/products/$category"
                 params={{ category: c.slug }}
-                className="group flex h-full flex-col overflow-hidden rounded-[4px] border border-hairline bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                className="group flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span className="relative block aspect-4/3 overflow-hidden bg-concrete lg:aspect-auto lg:min-h-0 lg:flex-1">
                   {c.image && (
@@ -59,7 +59,7 @@ export function ProductBento() {
                     />
                   )}
                 </span>
-                <span className="flex items-center justify-between gap-2 border-t border-hairline px-3 py-3 sm:px-4">
+                <span className="flex items-center justify-between gap-2 border-t border-hairline px-4 py-3.5 sm:px-5">
                   <span className="min-w-0">
                     <span className="block font-display text-[15px] font-bold leading-tight sm:text-lg">{c.name}</span>
                     {c.products.length > 0 && (

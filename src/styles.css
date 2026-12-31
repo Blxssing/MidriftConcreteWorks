@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* The site is light only. This keeps `dark:` classes from following the device setting. */
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -12,14 +13,21 @@
  */
 
 @theme inline {
-  /* Industrial shape: 4px for cards, images, buttons. rounded-full stays for chips. */
-  --radius-sm: 0.1875rem;
-  --radius-md: 0.25rem;
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.25rem;
-  --radius-2xl: 0.25rem;
-  --radius-3xl: 0.25rem;
-  --radius-4xl: 0.25rem;
+  /*
+   * Corner scale. Bigger blocks get bigger corners:
+   *   rounded-full  buttons, chips, icon buttons
+   *   rounded-sm/md things nested inside a rounded card (parent radius minus its padding)
+   *   rounded-lg    14px inputs, selects, small notes
+   *   rounded-xl    20px cards and product tiles
+   *   rounded-2xl   28px photo blocks, bands, dialogs
+   */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+  --radius-3xl: 2rem;
+  --radius-4xl: 2.25rem;
 
   --font-display: "Archivo", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -41,6 +49,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-ink: var(--accent-ink);
   --color-accent-glow: var(--accent-glow);
+  --color-accent-soft: var(--accent-soft);
   --color-electric: var(--electric);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -59,7 +68,6 @@
   --color-concrete-300: var(--concrete-300);
   --color-concrete-600: var(--concrete-600);
   --color-hairline: var(--hairline);
-  --color-hairline-invert: var(--hairline-invert);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-deep: var(--whatsapp-deep);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
@@ -74,7 +82,8 @@
 }
 
 :root {
-  --radius: 0.25rem;
+  color-scheme: only light;
+  --radius: 0.875rem;
 
   /* Raw palette (inspiration.md 3.2) */
   --concrete-50: oklch(0.975 0.004 90);
@@ -87,6 +96,7 @@
   --accent-raw-foreground: oklch(0.21 0.03 230); /* ink on amber ≈ 9:1 */
   --accent-ink: oklch(0.52 0.12 65); /* amber text on light ≈ 5.3:1 */
   --accent-glow: oklch(0.88 0.1 86);
+  --accent-soft: oklch(0.962 0.024 85); /* pale amber band, ink text */
   --electric: oklch(0.5 0.06 220);
   --gradient-accent: linear-gradient(120deg, var(--accent-raw), var(--accent-glow));
 
@@ -117,7 +127,6 @@
   --danger: oklch(0.55 0.2 27);
   --border: var(--concrete-300);
   --hairline: var(--concrete-300);
-  --hairline-invert: oklch(1 0 0 / 14%);
   /* Form controls need ≥3:1 against the page (WCAG 1.4.11). */
   --input: oklch(0.62 0.01 85);
   --ring: var(--ink);
@@ -142,26 +151,6 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--concrete-300);
   --sidebar-ring: var(--ink);
-}
-
-/* Dark mode is optional and not a priority; kept so nothing breaks. */
-.dark {
-  --background: oklch(0.19 0.02 230);
-  --foreground: oklch(0.96 0.004 90);
-  --card: oklch(0.24 0.025 228);
-  --card-foreground: oklch(0.96 0.004 90);
-  --popover: oklch(0.24 0.025 228);
-  --popover-foreground: oklch(0.96 0.004 90);
-  --concrete: oklch(0.27 0.025 228);
-  --secondary: oklch(0.27 0.025 228);
-  --secondary-foreground: oklch(0.96 0.004 90);
-  --muted: oklch(0.27 0.025 228);
-  --muted-foreground: oklch(0.8 0.008 85);
-  --border: oklch(1 0 0 / 14%);
-  --hairline: oklch(1 0 0 / 14%);
-  --input: oklch(1 0 0 / 30%);
-  --ring: var(--accent-raw);
-  --accent-ink: var(--accent-raw);
 }
 
 @layer base {
@@ -213,14 +202,10 @@
     color: var(--accent-raw-foreground);
   }
 
-  /* Visible focus ring: 2px ink on light, amber on dark (inspiration.md 3.8). */
+  /* Visible focus ring: 2px ink. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
-  }
-
-  :where(.bg-ink, .bg-ink-2, .bg-primary, .dark, [data-surface="dark"]) :focus-visible {
-    outline-color: var(--accent-raw);
   }
 }
 
@@ -315,11 +300,6 @@
   -webkit-box-decoration-break: clone;
 }
 
-@utility grid-lines {
-  background-image: linear-gradient(to right, var(--hairline-invert) 1px, transparent 1px);
-  background-size: 25% 100%;
-}
-
 /* ── Marquee (kept for compatibility; static on touch / reduced motion) ── */
 @keyframes marquee-x {
   from {
@@ -379,7 +359,7 @@
 }
 
 @utility liquid-btn {
-  border-radius: var(--radius);
+  border-radius: 9999px;
   transition:
     background-color 160ms ease,
     border-color 160ms ease,
@@ -391,7 +371,32 @@
 }
 
 @utility soft-card {
-  border-radius: var(--radius);
+  border-radius: var(--radius-xl);
+}
+
+/* Closing call to action: a solid amber block with ink text, inset from the page edge.
+   Amber buttons turn ink here so they still stand out. */
+@utility cta-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  border-radius: var(--radius-2xl);
+  background: var(--accent-raw);
+  color: var(--accent-raw-foreground);
+  padding: 2rem 1.5rem;
+  & .bg-accent {
+    background-color: var(--ink);
+    color: var(--ink-foreground);
+  }
+  @media (min-width: 40rem) {
+    padding: 3rem 2.5rem;
+  }
+  @media (min-width: 64rem) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 4rem;
+  }
 }
 
 /* The one shadow token: sticky bars and dialogs only. */
@@ -533,20 +538,6 @@
     );
 }
 
-.scene-atmosphere-dark {
-  background:
-    radial-gradient(
-      52rem 34rem at 70% 20%,
-      color-mix(in oklab, var(--accent-raw) 12%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      46rem 34rem at 20% 88%,
-      color-mix(in oklab, var(--ink-2) 55%, transparent),
-      transparent 72%
-    );
-}
-
 /* Pointer-driven card tilt (variables set by TiltCard on fine pointers only). */
 .tilt-card {
   --tilt-x: 0deg;
@@ -654,8 +645,8 @@ html[data-quote-open] .mobile-action-bar {
   justify-content: center;
   gap: 2rem;
   padding: 2rem;
-  background: var(--color-ink);
-  color: var(--color-ink-foreground);
+  background: var(--color-background);
+  color: var(--color-foreground);
   cursor: pointer;
   animation: site-intro-out 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards;
 }
@@ -682,14 +673,15 @@ html[data-intro="seen"] .site-intro {
 }
 .site-intro__rule {
   display: block;
-  height: 3px;
+  height: 4px;
+  border-radius: 9999px;
   width: 0;
   background: var(--color-accent);
   animation: site-intro-rule 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
 }
 .site-intro__motto {
   font-size: clamp(1rem, 0.9rem + 0.8vw, 1.5rem);
-  color: var(--color-accent);
+  color: var(--color-accent-ink);
   font-weight: 600;
   opacity: 0;
   animation: site-intro-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
@@ -698,7 +690,7 @@ html[data-intro="seen"] .site-intro {
   position: absolute;
   bottom: calc(1.5rem + env(safe-area-inset-bottom));
   font-size: 0.8125rem;
-  opacity: 0.7;
+  color: var(--color-muted-foreground);
 }
 @keyframes site-intro-in {
   to { opacity: 1; transform: none; }

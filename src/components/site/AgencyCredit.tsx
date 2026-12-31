@@ -44,7 +44,7 @@ export function AgencyDeveloperIcon({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-current/25",
+        "inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-current/25",
         className,
       )}
       aria-hidden="true"
@@ -62,7 +62,7 @@ export function AgencyAttribution({ className }: { className?: string }) {
       <AgencyLink
         placement="footer"
         label={`Built by ${AGENCY_NAME} (opens in a new tab)`}
-        className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-ink-foreground"
+        className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-foreground"
       >
         {AGENCY_NAME}
       </AgencyLink>
@@ -73,7 +73,7 @@ export function AgencyAttribution({ className }: { className?: string }) {
         rel="noopener noreferrer nofollow"
         onClick={() => onAgencyClick("footer")}
         aria-label="WhatsApp Enterprise Technologies on +254 181 375 694 (opens WhatsApp)"
-        className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-ink-foreground"
+        className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-foreground"
       >
         WhatsApp +254 181 375 694
       </a>

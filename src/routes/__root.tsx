@@ -22,9 +22,9 @@ import { initAnalytics, trackPageView } from "@/lib/analytics";
 import { site, whatsappLink } from "@/data/site";
 
 const primaryBtn =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-accent px-6 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98]";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98]";
 const secondaryBtn =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-input bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:bg-concrete";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-input bg-card px-6 text-[15px] font-semibold text-foreground transition-colors hover:bg-concrete";
 
 function NotFoundComponent() {
   return (
@@ -45,7 +45,7 @@ function NotFoundComponent() {
             )}
             target="_blank"
             rel="noreferrer"
-            className="wa-btn inline-flex min-h-12 items-center justify-center rounded-md px-6 text-[15px] font-semibold"
+            className="wa-btn inline-flex min-h-12 items-center justify-center rounded-full px-6 text-[15px] font-semibold"
           >
             WhatsApp us
           </a>
@@ -189,7 +189,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { name: "theme-color", content: "#121c24" },
+      { name: "theme-color", content: "#f8f7f4" },
       { name: "google-site-verification", content: "kJZNULEKA6PSDogzKfFqHSofclwQWM5GiaMcKJstdBk" },
       { name: "google-site-verification", content: "fd9l1WkFHBMUkJjBJ1OOnb4L7YKc8Mnbg9cfKvdhEi0" },
       { title: DEFAULT_TITLE },
@@ -260,7 +260,7 @@ function RootComponent() {
       <QuoteProvider>
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-md focus:bg-ink focus:px-4 focus:py-3 focus:text-ink-foreground"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-ink-foreground"
         >
           Skip to content
         </a>

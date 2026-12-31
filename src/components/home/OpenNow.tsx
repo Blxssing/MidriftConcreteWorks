@@ -63,7 +63,7 @@ function yardStatus(now: Date): { open: boolean; text: string } | null {
  * Live "Open now / Closed now" pill. Rendered only after hydration (the
  * server can't know the visitor's moment), so there is no hydration mismatch.
  */
-export function OpenNow({ dark, className }: { dark?: boolean; className?: string }) {
+export function OpenNow({ className }: { className?: string }) {
   const [status, setStatus] = useState<ReturnType<typeof yardStatus>>(null);
 
   useEffect(() => {
@@ -78,7 +78,6 @@ export function OpenNow({ dark, className }: { dark?: boolean; className?: strin
     <span
       className={cn(
         "inline-flex items-center gap-2 text-sm font-medium",
-        dark ? "text-ink-foreground" : "text-foreground",
         className,
       )}
     >

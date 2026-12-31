@@ -90,9 +90,9 @@ function CaseStudyPage() {
           eyebrow="02 — The digital strategy"
           title="Architecture built around how buyers decide"
         />
-        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-hairline md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-3">
           {strategy.map((s) => (
-            <article key={s.code} className="bg-card p-8">
+            <article key={s.code} className="bg-card p-6 lg:p-8 lg:last:col-span-3">
               <span className="font-mono text-xs text-muted-foreground">{s.code}</span>
               <h3 className="mt-4 font-display text-lg font-bold uppercase tracking-tight">{s.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
@@ -158,7 +158,7 @@ function CaseStudyPage() {
           <p className="eyebrow">05 — Technology partner</p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             Website design, development and digital experience by{" "}
-            <AgencyLink placement="case_study" className="font-semibold text-foreground hover:text-accent">
+            <AgencyLink placement="case_study" className="font-semibold text-foreground hover:text-accent-ink">
               {AGENCY_NAME}
             </AgencyLink>
             .
@@ -182,7 +182,7 @@ function CaseStudyPage() {
                 href={s.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-hairline px-5 py-3 text-xs font-semibold transition-colors hover:border-accent hover:text-accent"
+                className="rounded-full border border-hairline px-5 py-3 text-xs font-semibold transition-colors hover:border-accent hover:text-accent-ink"
               >
                 {s.label}
               </a>

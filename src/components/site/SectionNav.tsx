@@ -84,7 +84,7 @@ export function SectionNav({
               onClick={go(item.id)}
               aria-current={active === item.id ? "location" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center rounded-[4px] px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
+                "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
                 active === item.id
                   ? "bg-ink text-ink-foreground"
                   : "text-muted-foreground hover:bg-concrete hover:text-foreground",

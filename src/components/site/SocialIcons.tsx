@@ -26,7 +26,7 @@ export function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 /** Renders only socials that have a real URL configured (TikTok today). */
-export function SocialIcons({ className, invert }: { className?: string; invert?: boolean }) {
+export function SocialIcons({ className }: { className?: string }) {
   const links = site.socials.filter((s) => s.href && s.href !== "#");
   if (!links.length) return null;
 
@@ -41,12 +41,7 @@ export function SocialIcons({ className, invert }: { className?: string; invert?
             target="_blank"
             rel="noreferrer"
             aria-label={`Midrift on ${s.label} (opens in a new tab)`}
-            className={cn(
-              "inline-flex min-h-11 items-center gap-2 rounded-md border px-3.5 text-[14px] font-semibold transition-colors",
-              invert
-                ? "border-hairline-invert text-ink-foreground hover:border-ink-foreground/60"
-                : "border-hairline bg-card text-foreground hover:border-foreground/50",
-            )}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors border-hairline bg-card text-foreground hover:border-foreground/50"
           >
             <Icon className="size-[18px]" aria-hidden="true" />
             <span>{s.label}</span>

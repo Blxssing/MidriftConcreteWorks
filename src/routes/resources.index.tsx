@@ -77,9 +77,9 @@ function ResourcesPage() {
           title="Specification & site guidance"
           lead="These are general notes. For a specific project, send us the drawings or scope and we will advise directly."
         />
-        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-hairline md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-hairline bg-hairline md:grid-cols-2 lg:grid-cols-3">
           {guides.map((g) => (
-            <article key={g.code} className="bg-card p-8">
+            <article key={g.code} className="bg-card p-6 lg:p-8">
               <span className="font-mono text-xs text-muted-foreground">{g.code}</span>
               <h3 className="mt-4 font-display text-lg font-bold uppercase tracking-tight">{g.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{g.body}</p>
@@ -102,7 +102,7 @@ function ResourcesPage() {
           </Link>
           <Link
             to="/resources/midrift-digital-transformation"
-            className="inline-flex items-center rounded-full border border-hairline px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex items-center rounded-full border border-hairline px-8 py-4 text-[12px] font-bold uppercase tracking-[0.12em] transition-colors hover:border-accent hover:text-accent-ink"
           >
             Digital transformation case study
           </Link>

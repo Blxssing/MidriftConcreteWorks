@@ -27,27 +27,27 @@ const companyLinks: FooterLink[] = [
 ];
 
 const linkCls =
-  "inline-flex min-h-10 items-center text-[15px] text-ink-foreground/80 underline-offset-4 transition-colors hover:text-ink-foreground hover:underline";
+  "inline-flex min-h-10 items-center text-[15px] text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h2 className="eyebrow font-sans text-accent">{children}</h2>;
+  return <h2 className="eyebrow font-sans text-muted-foreground">{children}</h2>;
 }
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-ink-foreground" data-surface="dark">
+    <footer className="border-t border-hairline bg-concrete">
       <div className="mx-auto max-w-[80rem] px-4 py-14 sm:px-6 sm:py-[72px] lg:px-8 lg:py-20">
-        <div className="flex flex-col gap-4 border-b border-hairline-invert pb-10 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-4 border-b border-hairline pb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <Link to="/" aria-label="Midrift Concrete Works, home" className="inline-block">
               <Wordmark size="md" />
             </Link>
-            <p className="mt-3 max-w-md text-[15px] text-ink-foreground/80">
+            <p className="mt-3 max-w-md text-[15px] text-muted-foreground">
               Precast concrete made in our own Nakuru yard, quoted in writing and delivered to your
               site.
             </p>
           </div>
-          <SocialIcons invert />
+          <SocialIcons />
         </div>
 
         <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_1.35fr]">
@@ -64,7 +64,7 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
-                <Link to="/products" className={`${linkCls} font-semibold text-ink-foreground`}>
+                <Link to="/products" className={`${linkCls} font-semibold text-foreground`}>
                   All products
                 </Link>
               </li>
@@ -93,12 +93,12 @@ export function SiteFooter() {
 
           <div>
             <Heading>Delivery</Heading>
-            <ul className="mt-3 space-y-2 text-[15px] text-ink-foreground/80">
+            <ul className="mt-3 text-[15px] text-muted-foreground [&>li]:flex [&>li]:min-h-10 [&>li]:items-center">
               <li>Nakuru town: local delivery</li>
               <li>Elsewhere: by arrangement</li>
               <li>Or collect from our yard</li>
             </ul>
-            <Link to="/delivery" className={`${linkCls} mt-2 font-semibold text-ink-foreground`}>
+            <Link to="/delivery" className={`${linkCls} font-semibold text-foreground`}>
               Delivery details
             </Link>
           </div>
@@ -124,7 +124,7 @@ export function SiteFooter() {
               <li>
                 <a
                   href={site.phoneHref}
-                  className={`${linkCls} gap-2 font-semibold text-ink-foreground tnum`}
+                  className={`${linkCls} gap-2 font-semibold text-foreground tnum`}
                 >
                   <Phone className="size-4" aria-hidden="true" /> {site.phone}
                 </a>
@@ -145,12 +145,12 @@ export function SiteFooter() {
                 </a>
               </li>
             </ul>
-            <address className="mt-4 text-[15px] not-italic text-ink-foreground/80">
+            <address className="mt-4 text-[15px] not-italic text-muted-foreground">
               Old Nairobi Road, Nakuru
               <br />
               Next to Shiners Girls High School
             </address>
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px] text-ink-foreground/80 tnum">
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px] text-muted-foreground tnum">
               <dt>Mon – Fri</dt>
               <dd>7:30am – 5:00pm</dd>
               <dt>Saturday</dt>
@@ -163,7 +163,7 @@ export function SiteFooter() {
                 href={site.mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={`${linkCls} gap-2 font-semibold text-ink-foreground`}
+                className={`${linkCls} gap-2 font-semibold text-foreground`}
               >
                 <MapPin className="size-4" aria-hidden="true" /> Get directions
               </a>
@@ -179,7 +179,7 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-hairline-invert pt-6 text-[13px] text-ink-foreground/70 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-hairline pt-6 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {site.name}. All rights reserved.
           </p>

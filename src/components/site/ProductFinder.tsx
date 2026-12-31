@@ -28,7 +28,7 @@ const allApplications = Array.from(new Set(allRows.flatMap((p) => p.applications
 const gridCls = "grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4";
 
 const fieldCls =
-  "h-12 w-full rounded-[4px] border border-hairline bg-background px-3 text-[16px] text-foreground outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink/30";
+  "h-12 w-full rounded-lg border border-hairline bg-background px-3 text-[16px] text-foreground outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink/30";
 
 /** Search, filter and browse all products. State lives in the URL (?q=&family=&use=). */
 export function ProductFinder() {
@@ -72,7 +72,7 @@ export function ProductFinder() {
         role="search"
         aria-label="Find a product"
         onSubmit={(e) => e.preventDefault()}
-        className="rounded-[4px] border border-hairline bg-card p-4 sm:p-5"
+        className="rounded-xl border border-hairline bg-card p-5 lg:p-6"
       >
         <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr_1fr] lg:items-end">
           <div>
@@ -81,7 +81,7 @@ export function ProductFinder() {
             </label>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
                 aria-hidden="true"
               />
               <input
@@ -91,7 +91,7 @@ export function ProductFinder() {
                 onChange={(e) => update({ q: e.target.value })}
                 placeholder="e.g. cabro, culvert, driveway"
                 aria-describedby={ids.count}
-                className={`${fieldCls} pl-10`}
+                className={`${fieldCls} pl-11!`}
               />
             </div>
           </div>
@@ -144,7 +144,7 @@ export function ProductFinder() {
             <button
               type="button"
               onClick={() => update({ q: "", family: "", use: "" })}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] px-2 text-[14px] font-semibold text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-[14px] font-semibold text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
             >
               <X className="size-4" aria-hidden="true" /> Clear filters
             </button>
@@ -176,7 +176,7 @@ export function ProductFinder() {
 function EmptyResults({ familyName }: { familyName?: string | undefined }) {
   const name = familyName ?? "precast concrete";
   return (
-    <div className="rounded-[4px] border border-hairline bg-concrete p-5 sm:p-7">
+    <div className="rounded-xl bg-concrete p-5 sm:p-7">
       <p className="max-w-[60ch] text-[16px] leading-relaxed">
         {familyName
           ? `Sizes for ${familyName} are quoted to your project. Send your drawing or requirement on WhatsApp and we confirm options, quantity and delivery.`
@@ -233,7 +233,7 @@ function FamilyGroups() {
                 ))}
               </ul>
             ) : (
-              <div className="mt-6 grid overflow-hidden rounded-[4px] border border-hairline bg-card md:grid-cols-[1fr_1.2fr]">
+              <div className="mt-6 grid overflow-hidden rounded-xl border border-hairline bg-card md:grid-cols-[1fr_1.2fr]">
                 {c.image ? (
                   <img
                     src={c.image}

@@ -81,17 +81,17 @@ function ProductsIndex() {
         actions={
           <>
             <WhatsAppPriceLink message={LIST_MESSAGE} context="Products" />
-            <WrittenQuoteButton tone="dark" />
+            <WrittenQuoteButton />
           </>
         }
-        footnote={<OrCall dark />}
+        footnote={<OrCall />}
       />
 
       <Section className="py-10 sm:py-14 md:py-16">
         <ProductFinder />
       </Section>
 
-      <Section className="pt-0 md:pt-0">
+      <Section className="py-0 sm:py-0 lg:py-0">
         <WhatsAppPriceBanner message={LIST_MESSAGE} context="Products" />
       </Section>
 

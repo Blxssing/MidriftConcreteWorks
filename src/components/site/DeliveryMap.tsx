@@ -26,7 +26,7 @@ const ZONE_FILL = "#f2b13a";
 export const deliveryWhatsAppMessage = "Hello Midrift, can you deliver to … ? Products: …";
 
 const btn =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 /**
  * Interactive map of confirmed delivery service areas (OpenStreetMap tiles, no API key).
@@ -74,7 +74,7 @@ export function DeliveryMap() {
   }, []);
 
   return (
-    <div className="overflow-hidden rounded-[4px] border border-hairline bg-card">
+    <div className="isolate overflow-hidden rounded-2xl border border-hairline bg-card">
       <div
         ref={el}
         role="application"

@@ -27,20 +27,20 @@ export function CategoryTiles() {
   });
 
   return (
-    <section aria-labelledby="home-tiles-title" className="relative z-10 bg-background lg:bg-transparent">
-      <Wrap className="pb-4 pt-8 sm:pt-10 lg:-mt-12 lg:pt-0">
+    <section aria-labelledby="home-tiles-title" className="bg-background">
+      <Wrap className="pb-4 pt-8 sm:pt-10 lg:pt-12">
         <h2 id="home-tiles-title" className="sr-only">
           Main product families
         </h2>
 
         {/* Phone: accordion */}
-        <ul className="divide-y divide-hairline overflow-hidden rounded-[4px] border border-hairline sm:hidden">
+        <ul className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline sm:hidden">
           {data.map((t) => (
             <li key={t.slug}>
               <details className="group" open={t.highlight}>
                 <summary
                   className={cn(
-                    "flex min-h-16 cursor-pointer list-none items-center gap-3 px-4 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground [&::-webkit-details-marker]:hidden",
+                    "flex min-h-16 cursor-pointer list-none items-center gap-3 px-5 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foreground [&::-webkit-details-marker]:hidden",
                     t.highlight ? "bg-accent text-accent-foreground" : "bg-card",
                   )}
                 >
@@ -56,7 +56,7 @@ export function CategoryTiles() {
                     aria-hidden="true"
                   />
                 </summary>
-                <div className="space-y-3 bg-card px-4 pb-5 pt-3">
+                <div className="space-y-3 bg-card px-5 pb-5 pt-3">
                   <p className="text-[15px] leading-relaxed">{t.intro}</p>
                   <p className="text-sm text-muted-foreground">{t.items}</p>
                   <div className="flex flex-col gap-2">
@@ -77,14 +77,14 @@ export function CategoryTiles() {
         </ul>
 
         {/* Tablet 2×2, desktop 4-up row */}
-        <ul className="hidden gap-3 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+        <ul className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {data.map((t) => (
             <li key={t.slug}>
               <Link
                 to="/products/$category"
                 params={{ category: t.slug }}
                 className={cn(
-                  "group flex h-full flex-col rounded-[4px] border p-5 shadow-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:p-6",
+                  "group flex h-full flex-col rounded-xl border p-5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground lg:p-6",
                   t.highlight
                     ? "border-accent bg-accent text-accent-foreground hover:brightness-105"
                     : "border-hairline bg-card hover:border-foreground/40",

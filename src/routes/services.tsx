@@ -125,7 +125,7 @@ function ServicesPage() {
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
               <div>
                 <div className="flex items-center gap-3">
-                  <span className="flex size-12 items-center justify-center rounded-[4px] bg-ink text-accent">
+                  <span className="flex size-12 items-center justify-center rounded-lg bg-accent text-accent-foreground">
                     <Icon className="size-6" aria-hidden="true" />
                   </span>
                   <span className="font-mono text-[13px] text-muted-foreground">{s.code}</span>
@@ -133,7 +133,7 @@ function ServicesPage() {
                 <h2 className="mt-6 display-2">{s.name}</h2>
                 <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-muted-foreground md:text-[17px]">{s.lead}</p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <a href={whatsappLink(s.message)} target="_blank" rel="noreferrer" className={btn.waLight}>
+                  <a href={whatsappLink(s.message)} target="_blank" rel="noreferrer" className={btn.wa}>
                     <MessageCircle className="size-5" aria-hidden="true" /> Get a price for {s.short}
                   </a>
                   <button type="button" onClick={() => openQuote({ product: s.name })} className={btn.line}>
@@ -150,7 +150,7 @@ function ServicesPage() {
                   </Link>
                 )}
               </div>
-              <ul className="grid gap-px self-start overflow-hidden rounded-[4px] border border-hairline bg-hairline sm:grid-cols-2">
+              <ul className="grid gap-px self-start overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2">
                 {s.points.map((p) => (
                   <li key={p} className="flex gap-3 bg-background p-5 text-[15px] leading-relaxed">
                     <CheckCircle2 className="mt-0.5 size-[18px] shrink-0 text-accent-ink" aria-hidden="true" />
@@ -169,7 +169,7 @@ function ServicesPage() {
           title="From brief to delivery"
           lead="A simple, predictable sequence so your programme never waits on materials."
         />
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-[4px] border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
           {process.map((p) => (
             <li key={p.step} className="bg-background p-6">
               <span className="font-mono text-[13px] text-accent-ink">{p.step}</span>
@@ -217,11 +217,10 @@ function seo(path: string, title: string, description: string, image = "/og-home
 }
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const btn = {
-  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-accent`,
-  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-accent`,
-  waLight: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
+  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
+  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
   line: `${base} border border-hairline bg-background text-foreground hover:border-foreground focus-visible:outline-ink`,
 };
 
@@ -241,16 +240,16 @@ function Hero({
   children: ReactNode;
 }) {
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="bg-concrete">
       <Container className="grid gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:py-20">
         <div>
-          <p className="eyebrow text-accent">{eyebrow}</p>
+          <p className="eyebrow text-accent-ink">{eyebrow}</p>
           <h1 className="mt-4 max-w-3xl display-1">{title}</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-foreground/80 md:text-lg">{lead}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">{lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
-          <p className="mt-5 text-sm text-ink-foreground/75">
+          <p className="mt-5 text-sm text-muted-foreground">
             Or call{" "}
-            <a href={site.phoneHref} className="font-semibold text-ink-foreground underline underline-offset-4">
+            <a href={site.phoneHref} className="font-semibold text-foreground underline underline-offset-4">
               {site.phone}
             </a>
           </p>
@@ -260,7 +259,7 @@ function Hero({
           alt={imageAlt}
           fetchPriority="high"
           decoding="async"
-          className="aspect-4/3 w-full rounded-[4px] object-cover"
+          className="aspect-4/3 w-full rounded-2xl object-cover"
         />
       </Container>
     </section>
@@ -269,19 +268,21 @@ function Hero({
 
 function EndBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   return (
-    <section className="bg-ink text-ink-foreground">
-      <Container className="flex flex-col gap-8 py-14 md:py-18 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+    <section>
+      <Container className="pb-14 sm:pb-[72px] lg:pb-24">
+        <div className="cta-panel">
         <div className="max-w-xl">
           <h2 className="display-2">{title}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-foreground/80">{lead}</p>
-          <p className="mt-3 text-sm text-ink-foreground/75">
+          <p className="mt-4 text-[17px] leading-relaxed text-accent-foreground/85">{lead}</p>
+          <p className="mt-3 text-sm text-accent-foreground/85">
             Or call{" "}
-            <a href={site.phoneHref} className="font-semibold text-ink-foreground underline underline-offset-4">
+            <a href={site.phoneHref} className="font-semibold text-accent-foreground underline underline-offset-4">
               {site.phone}
             </a>
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
+        </div>
       </Container>
     </section>
   );

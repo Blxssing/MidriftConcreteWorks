@@ -39,7 +39,7 @@ export function MobileActionBar() {
   const { product } = pageSubject(pathname);
 
   const item =
-    "flex h-14 min-w-0 items-center justify-center gap-1.5 rounded-md px-1 text-[15px] font-semibold leading-none transition-[background-color,transform] duration-150 active:scale-[0.98]";
+    "flex h-14 min-w-0 items-center justify-center gap-1.5 rounded-full px-1 text-[15px] font-semibold leading-none transition-[background-color,transform] duration-150 active:scale-[0.98]";
 
   return (
     <nav

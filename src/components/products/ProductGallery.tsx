@@ -14,7 +14,7 @@ export function ProductGallery({ name, photos }: { name: string; photos: Photo[]
   const current = photos[active] ?? photos[0]!;
   return (
     <div>
-      <figure className="overflow-hidden rounded-[4px] border border-hairline bg-concrete">
+      <figure className="overflow-hidden rounded-2xl border border-hairline bg-concrete">
         <img
           src={current.image}
           alt={photoAlt(name, current.note)}
@@ -26,13 +26,13 @@ export function ProductGallery({ name, photos }: { name: string; photos: Photo[]
           className="aspect-4/3 w-full object-cover"
         />
         {current.note ? (
-          <figcaption className="border-t border-hairline bg-card px-4 py-3 text-[14px] text-muted-foreground">
+          <figcaption className="border-t border-hairline bg-card px-5 py-3.5 text-[14px] text-muted-foreground">
             {current.note}
           </figcaption>
         ) : null}
       </figure>
       {photos.length > 1 ? (
-        <ul className="mt-3 grid grid-cols-4 gap-2" aria-label={`${name} photos`}>
+        <ul className="mt-3 grid grid-cols-4 gap-3" aria-label={`${name} photos`}>
           {photos.map((p, i) => (
             <li key={p.image + i}>
               <button
@@ -41,7 +41,7 @@ export function ProductGallery({ name, photos }: { name: string; photos: Photo[]
                 aria-label={`Show photo ${i + 1} of ${photos.length}${p.note ? `: ${p.note}` : ""}`}
                 aria-pressed={i === active}
                 className={cn(
-                  "block w-full overflow-hidden rounded-[4px] border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                  "block w-full overflow-hidden rounded-lg border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                   i === active ? "border-ink" : "border-transparent",
                 )}
               >

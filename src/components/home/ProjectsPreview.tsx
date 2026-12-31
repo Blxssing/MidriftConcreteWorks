@@ -26,7 +26,7 @@ export function ProjectsPreview({ className }: { className?: string }) {
               <Link
                 to="/projects/$slug"
                 params={{ slug: p.slug }}
-                className="group flex h-full flex-col overflow-hidden rounded-[4px] border border-hairline bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
+                className="group flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span className="block overflow-hidden">
                   <img
@@ -37,7 +37,7 @@ export function ProjectsPreview({ className }: { className?: string }) {
                     className="aspect-4/3 w-full object-cover transition-transform duration-400 ease-out motion-reduce:transition-none pointer-fine:group-hover:scale-[1.03]"
                   />
                 </span>
-                <span className="flex flex-1 flex-col p-5">
+                <span className="flex flex-1 flex-col p-5 lg:p-6">
                   <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <MapPin className="size-4" aria-hidden="true" /> {p.location}
                   </span>

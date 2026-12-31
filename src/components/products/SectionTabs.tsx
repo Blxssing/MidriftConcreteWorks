@@ -66,7 +66,7 @@ export function SectionTabs({ tabs, className }: { tabs: SectionTab[]; className
               onKeyDown={(e) => onKeyDown(e, i)}
               aria-current={active === t.id ? "location" : undefined}
               className={cn(
-                "flex min-h-11 items-center justify-center rounded-[4px] px-2 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                "flex min-h-11 items-center justify-center rounded-full px-2 text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                 active === t.id ? "bg-ink text-ink-foreground" : "text-foreground hover:bg-concrete",
               )}
             >

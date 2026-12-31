@@ -55,7 +55,7 @@ const process = [
 ];
 
 const tile =
-  "flex min-h-20 items-center gap-4 rounded-[4px] p-5 text-left transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "flex min-h-20 items-center gap-4 rounded-xl p-5 text-left transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 function DeliveryPage() {
   return (
@@ -70,7 +70,7 @@ function DeliveryPage() {
         <a href={whatsappLink(deliveryWhatsAppMessage)} target="_blank" rel="noreferrer" className={btn.wa}>
           <MessageCircle className="size-5" aria-hidden="true" /> Check delivery to my site
         </a>
-        <a href={site.phoneHref} className={btn.lineDark}>
+        <a href={site.phoneHref} className={btn.line}>
           <Phone className="size-5" aria-hidden="true" /> Call {site.phone}
         </a>
       </Hero>
@@ -100,7 +100,7 @@ function DeliveryPage() {
         </div>
       </Section>
 
-      <Section className="pt-0 md:pt-0">
+      <Section className="pt-0 sm:pt-0 lg:pt-0">
         <SectionHead
           eyebrow="Service map"
           title="Where we deliver, confirmed."
@@ -111,14 +111,14 @@ function DeliveryPage() {
         </div>
       </Section>
 
-      <Section dark>
+      <Section tint>
         <SectionHead eyebrow="Delivery process" title="Six steps, agreed in advance." />
-        <ol className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {process.map((p) => (
-            <li key={p.code} className="border-t border-hairline-invert pt-6">
-              <span className="font-mono text-[13px] text-accent">{p.code}</span>
+            <li key={p.code} className="rounded-xl bg-card p-5 lg:p-6">
+              <span className="font-mono text-[13px] text-accent-ink">{p.code}</span>
               <h3 className="mt-3 font-display text-xl font-bold tracking-tight">{p.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-foreground/75">{p.body}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{p.body}</p>
             </li>
           ))}
         </ol>
@@ -130,7 +130,7 @@ function DeliveryPage() {
           title="Fastest ways to book a delivery"
           lead="Message or call us with your site location and load. We confirm scheduling and transport cost the same day."
         />
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           <a
             href={whatsappLink(deliveryWhatsAppMessage)}
             target="_blank"
@@ -143,11 +143,11 @@ function DeliveryPage() {
               <span className="block text-sm">{site.whatsappDisplay}</span>
             </span>
           </a>
-          <a href={site.phoneHref} className={`${tile} bg-ink text-ink-foreground hover:bg-ink/90`}>
+          <a href={site.phoneHref} className={`${tile} bg-accent text-accent-foreground hover:brightness-105`}>
             <Phone className="size-6 shrink-0" aria-hidden="true" />
             <span>
               <span className="block text-base font-semibold">Call us</span>
-              <span className="block text-sm opacity-80">{site.phone}</span>
+              <span className="block text-sm">{site.phone}</span>
             </span>
           </a>
           <a href={deliveryEmail} className={`${tile} border border-hairline bg-card hover:border-foreground`}>
@@ -179,7 +179,7 @@ function DeliveryPage() {
         <a href={whatsappLink(deliveryWhatsAppMessage)} target="_blank" rel="noreferrer" className={btn.wa}>
           <MessageCircle className="size-5" aria-hidden="true" /> Check delivery to my site
         </a>
-        <a href={site.phoneHref} className={btn.lineDark}>
+        <a href={site.phoneHref} className={btn.line}>
           <Phone className="size-5" aria-hidden="true" /> Call {site.phone}
         </a>
       </EndBand>
@@ -209,10 +209,10 @@ function seo(path: string, title: string, description: string, image = "/og-home
 }
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const btn = {
   wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95`,
-  lineDark: `${base} border border-ink-foreground/35 text-ink-foreground hover:bg-ink-foreground/10`,
+  line: `${base} border border-foreground/25 bg-card text-foreground hover:border-foreground`,
 };
 
 function Hero({
@@ -231,12 +231,12 @@ function Hero({
   children: ReactNode;
 }) {
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="bg-concrete">
       <Container className="grid gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:py-20">
         <div>
-          <p className="eyebrow text-accent">{eyebrow}</p>
+          <p className="eyebrow text-accent-ink">{eyebrow}</p>
           <h1 className="mt-4 max-w-3xl display-1">{title}</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-foreground/80 md:text-lg">{lead}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">{lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
         </div>
         <img
@@ -244,7 +244,7 @@ function Hero({
           alt={imageAlt}
           fetchPriority="high"
           decoding="async"
-          className="aspect-4/3 w-full rounded-[4px] object-cover"
+          className="aspect-4/3 w-full rounded-2xl object-cover"
         />
       </Container>
     </section>
@@ -253,13 +253,15 @@ function Hero({
 
 function EndBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   return (
-    <section className="bg-ink text-ink-foreground">
-      <Container className="flex flex-col gap-8 py-14 md:py-18 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+    <section>
+      <Container className="pb-14 sm:pb-[72px] lg:pb-24">
+        <div className="cta-panel">
         <div className="max-w-xl">
           <h2 className="display-2">{title}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-foreground/80">{lead}</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-accent-foreground/85">{lead}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
+        </div>
       </Container>
     </section>
   );

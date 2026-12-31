@@ -5,7 +5,7 @@ import { site } from "@/data/site";
 export const YARD_LANDMARK = "Along the Nakuru–Nairobi highway, next to Shiners Girls High School.";
 
 const directionsBtn =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-ink px-5 py-3 text-[15px] font-semibold text-ink-foreground transition duration-150 hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-[15px] font-semibold text-ink-foreground transition duration-150 hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 
 function HoursList() {
   return (
@@ -26,7 +26,7 @@ function HoursList() {
  */
 export function LocationMap() {
   return (
-    <div className="overflow-hidden rounded-[4px] border border-hairline bg-card">
+    <div className="overflow-hidden rounded-2xl border border-hairline bg-card">
       <iframe
         title="Map of Midrift Concrete Works, Old Nairobi Road, Nakuru"
         src={site.mapsEmbedUrl}
@@ -66,7 +66,7 @@ export function LocationMap() {
  */
 export function VisitYard({ title = "Visit the yard" }: { title?: string }) {
   return (
-    <div className="grid gap-8 rounded-[4px] border border-hairline bg-card p-6 md:grid-cols-[1.2fr_1fr] md:p-8 lg:grid-cols-[1.2fr_1fr_auto] lg:items-start">
+    <div className="grid gap-8 rounded-2xl border border-hairline bg-card p-6 md:grid-cols-[1.2fr_1fr] md:p-8 lg:p-10 lg:grid-cols-[1.2fr_1fr_auto] lg:items-start">
       <div>
         <p className="eyebrow">Visit us</p>
         <h2 className="mt-3 font-display text-2xl font-bold tracking-tight md:text-3xl">{title}</h2>

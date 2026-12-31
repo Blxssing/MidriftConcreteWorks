@@ -59,13 +59,13 @@ const OPTIONAL_FIELDS = [
 ] as const satisfies readonly (keyof QuoteInput)[];
 
 const field =
-  "block w-full min-h-12 rounded-md border border-input bg-background px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/20 disabled:opacity-60";
+  "block w-full min-h-12 rounded-lg border border-input bg-background px-3.5 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/20 disabled:opacity-60";
 const errCls = "border-destructive";
 const labelCls = "mb-1.5 block text-[15px] font-semibold text-foreground";
 const hintCls = "mt-1.5 text-[13px] text-muted-foreground";
 const errTextCls = "mt-1.5 text-[13px] font-medium text-destructive";
 const secondaryBtn =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-input bg-card px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-concrete";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-input bg-card px-5 text-[15px] font-semibold text-foreground transition-colors hover:bg-concrete";
 
 const READY_MIX = "Ready-mix concrete";
 const knownProducts = new Set([
@@ -514,7 +514,7 @@ export function QuoteDialog({
         aria-labelledby="quote-dialog-title"
         aria-describedby="quote-dialog-intro"
         data-cta-zone="quote-dialog"
-        className="raised relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-md border border-hairline bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-card-foreground sm:max-h-[88dvh] sm:rounded-md sm:p-7 md:p-8"
+        className="raised relative max-h-[92dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-2xl border border-hairline bg-card p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-card-foreground sm:max-h-[88dvh] sm:rounded-2xl sm:p-7 md:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           {result ? (
@@ -534,7 +534,7 @@ export function QuoteDialog({
           <button
             type="button"
             onClick={() => closeRef.current()}
-            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-input px-3 text-[15px] font-semibold transition-colors hover:bg-concrete"
+            className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-input px-4 text-[15px] font-semibold transition-colors hover:bg-concrete"
           >
             <X className="size-5" aria-hidden="true" />
             Close
@@ -552,7 +552,7 @@ export function QuoteDialog({
                 ? "We opened WhatsApp with your request filled in. Press send there and our sales team will reply. If it didn't open, call us or send it by email."
                 : quoteReceiptMessage(result.syncStatus)}
             </p>
-            <p className="mt-4 rounded-md border border-hairline bg-background px-4 py-3 text-[15px]">
+            <p className="mt-4 rounded-lg border border-hairline bg-background px-4 py-3 text-[15px]">
               Reference: <strong className="font-mono tnum">{result.reference}</strong>
             </p>
             <p className="mt-2 text-[13px] text-muted-foreground">
@@ -567,7 +567,7 @@ export function QuoteDialog({
                 track("whatsapp_sales_clicked", { stage: "success", rep: "Sales line" });
                 setOpenedWhatsApp(true);
               }}
-              className="wa-btn mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-semibold"
+              className="wa-btn mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-[16px] font-semibold"
             >
               <WhatsAppIcon />
               {openedWhatsApp ? "Open WhatsApp again" : "Send to sales on WhatsApp"}
@@ -613,7 +613,7 @@ export function QuoteDialog({
                         track("whatsapp_sales_clicked", { stage: "success", rep: rep.name });
                         setOpenedWhatsApp(true);
                       }}
-                      className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-input bg-background px-4 py-2 text-[15px] transition-colors hover:bg-concrete"
+                      className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-input bg-background px-4 py-2 text-[15px] transition-colors hover:bg-concrete"
                     >
                       <span className="flex items-center gap-2">
                         <WhatsAppIcon className="size-5 text-whatsapp" />
@@ -669,7 +669,7 @@ export function QuoteDialog({
                 </legend>
                 <ul className="grid gap-3">
                   {form.items.map((item, i) => (
-                    <li key={i} className="rounded-md border border-hairline p-3">
+                    <li key={i} className="rounded-xl border border-hairline p-3">
                       <div className="flex gap-2">
                         <select
                           id={i === 0 ? "qd-product" : `qd-product-${i}`}
@@ -708,7 +708,7 @@ export function QuoteDialog({
                             type="button"
                             onClick={() => removeItem(i)}
                             aria-label={`Remove ${item.product || `product ${i + 1}`}`}
-                            className="inline-flex size-12 shrink-0 items-center justify-center rounded-md border border-input transition-colors hover:bg-concrete"
+                            className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-input transition-colors hover:bg-concrete"
                           >
                             <Trash2 className="size-5" aria-hidden="true" />
                           </button>
@@ -862,7 +862,7 @@ export function QuoteDialog({
                     {(["delivery", "collection"] as const).map((m) => (
                       <label
                         key={m}
-                        className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-md border px-3.5 text-[15px] ${
+                        className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-lg border px-3.5 text-[15px] ${
                           form.deliveryMode === m ? "border-foreground bg-concrete" : "border-input"
                         }`}
                       >
@@ -942,7 +942,7 @@ export function QuoteDialog({
                   </div>
                   {showMap && (
                     <div className="mt-3">
-                      <Suspense fallback={<div className="h-64 rounded-md bg-concrete" />}>
+                      <Suspense fallback={<div className="h-64 rounded-lg bg-concrete" />}>
                         <LocationPicker
                           value={coords}
                           onPick={(c) => {
@@ -1110,7 +1110,7 @@ export function QuoteDialog({
             {submitError && (
               <p
                 role="alert"
-                className="mt-5 rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-[15px] text-destructive"
+                className="mt-5 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-[15px] text-destructive"
               >
                 {submitError}
               </p>
@@ -1119,7 +1119,7 @@ export function QuoteDialog({
             <button
               type="submit"
               disabled={sending}
-              className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 text-[16px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+              className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-[16px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
             >
               {sending && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
               {sending ? "Saving…" : "Save and continue"}

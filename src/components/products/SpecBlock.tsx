@@ -37,7 +37,7 @@ export function SpecBlock({ product }: { product: Pick<Product, "name" | "specs"
       ) : null}
 
       {pending ? (
-        <div className="mt-6 rounded-[4px] border border-hairline bg-concrete p-4 sm:p-5">
+        <div className="mt-6 rounded-xl bg-concrete p-5 lg:p-6">
           <p className="text-[16px] leading-relaxed">
             Sizes, strength and colours for {product.name} are confirmed in writing with your quotation.
           </p>

@@ -37,7 +37,7 @@ const steps = [
 ];
 
 /** "Ask for the specification": WhatsApp to the engineer's direct line when listed, else main sales. */
-function SpecLink({ light }: { light?: boolean }) {
+function SpecLink() {
   return (
     <a
       href={engineer ? whatsappTo(engineer.whatsapp, SPEC_MESSAGE) : whatsappLink(SPEC_MESSAGE)}
@@ -45,7 +45,7 @@ function SpecLink({ light }: { light?: boolean }) {
       rel="noopener noreferrer"
       data-cta-zone="quality-spec"
       onClick={() => track("whatsapp_sales_clicked", { stage: "engineer", product: "specification" })}
-      className={light ? btn.waLight : btn.wa}
+      className={btn.wa}
     >
       <HardHat className="size-5 shrink-0" aria-hidden="true" /> Ask for the specification
       <span className="sr-only"> (opens WhatsApp{engineer ? ` to ${engineer.name}, our engineer` : ""})</span>
@@ -73,7 +73,7 @@ function QualityPage() {
           title="Eight stages, one standard."
           lead="Each stage is the checkpoint for the next. Nothing leaves the yard that has not passed through all eight."
         />
-        <ol className="mt-12 grid gap-px overflow-hidden rounded-[4px] border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s) => (
             <li key={s.code} className="bg-background p-6 md:p-7">
               <span className="font-mono text-[13px] text-muted-foreground">{s.code}</span>
@@ -84,36 +84,38 @@ function QualityPage() {
         </ol>
       </Section>
 
-      <section className="grid bg-ink text-ink-foreground lg:grid-cols-2">
-        <div className="flex items-center px-5 py-14 sm:px-8 md:py-20 lg:px-16 lg:py-24">
-          <div className="max-w-lg">
-            <p className="eyebrow text-accent">What we publish</p>
-            <h2 className="mt-3 display-2">No invented numbers.</h2>
-            <p className="mt-5 text-[17px] leading-relaxed text-ink-foreground/80">
-              We publish product specifications, strengths and testing information only once they are confirmed for your
-              specific order. Where a figure has not been confirmed, this site says so rather than guessing.
-            </p>
-            <p className="mt-4 text-[17px] leading-relaxed text-ink-foreground/80">
-              Ask our team for the specification relevant to your project and we will confirm it in writing with your
-              quotation.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <SpecLink />
-              <QuoteButton outline />
+      <Container>
+        <section className="grid overflow-hidden rounded-2xl bg-accent-soft lg:grid-cols-2">
+          <div className="flex items-center px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-20">
+            <div className="max-w-lg">
+              <p className="eyebrow text-accent-ink">What we publish</p>
+              <h2 className="mt-3 display-2">No invented numbers.</h2>
+              <p className="mt-5 text-[17px] leading-relaxed text-muted-foreground">
+                We publish product specifications, strengths and testing information only once they are confirmed for your
+                specific order. Where a figure has not been confirmed, this site says so rather than guessing.
+              </p>
+              <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
+                Ask our team for the specification relevant to your project and we will confirm it in writing with your
+                quotation.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <SpecLink />
+                <QuoteButton outline />
+              </div>
             </div>
           </div>
-        </div>
-        <img
-          src={blocksImg}
-          alt="Road reserve boundary markers cast by Midrift, stacked in the yard"
-          loading="lazy"
-          decoding="async"
-          className="h-full min-h-[280px] w-full object-cover sm:min-h-[360px]"
-        />
-      </section>
+          <img
+            src={blocksImg}
+            alt="Road reserve boundary markers cast by Midrift, stacked in the yard"
+            loading="lazy"
+            decoding="async"
+            className="h-full min-h-[280px] w-full object-cover sm:min-h-[360px]"
+          />
+        </section>
+      </Container>
 
       <Section>
-        <div className="flex flex-col gap-6 rounded-[4px] border border-hairline bg-card p-6 md:flex-row md:items-center md:justify-between md:p-10">
+        <div className="flex flex-col gap-6 rounded-xl border border-hairline bg-card p-6 md:flex-row md:items-center md:justify-between md:p-10">
           <div className="max-w-xl">
             <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">See it for yourself.</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
@@ -156,14 +158,11 @@ function seo(path: string, title: string, description: string, image = "/og-home
 }
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const btn = {
-  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-accent`,
-  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-accent`,
-  lineDark: `${base} border border-ink-foreground/40 text-ink-foreground hover:bg-ink-foreground/10 focus-visible:outline-accent`,
-  waLight: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
-  quoteLight: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
-  line: `${base} border border-hairline bg-background px-3 text-foreground hover:border-foreground focus-visible:outline-ink`,
+  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
+  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
+  line: `${base} border border-foreground/25 bg-card text-foreground hover:border-foreground focus-visible:outline-ink`,
 };
 
 /** Real WhatsApp link (wa.me, main sales line) with a pre-filled message. */
@@ -171,13 +170,11 @@ function WaLink({
   message,
   label = "Get my price on WhatsApp",
   zone,
-  light,
   href,
 }: {
   message: string;
   label?: ReactNode;
   zone: string;
-  light?: boolean;
   /** Override for a different WhatsApp target (e.g. the engineer's line). */
   href?: string;
 }) {
@@ -188,7 +185,7 @@ function WaLink({
       rel="noopener noreferrer"
       data-cta-zone={zone}
       onClick={() => track("whatsapp_clicked", { zone })}
-      className={light ? btn.waLight : btn.wa}
+      className={btn.wa}
     >
       <MessageCircle className="size-5 shrink-0" aria-hidden="true" />
       {label}
@@ -201,12 +198,10 @@ function WaLink({
 function QuoteButton({
   label = "Get a written quote",
   product,
-  light,
   outline,
 }: {
   label?: ReactNode;
   product?: string;
-  light?: boolean;
   outline?: boolean;
 }) {
   const { openQuote } = useQuote();
@@ -215,7 +210,7 @@ function QuoteButton({
       type="button"
       aria-haspopup="dialog"
       onClick={() => openQuote({ sourcePage: PATH, ...(product ? { product } : {}) })}
-      className={outline ? (light ? btn.line : btn.lineDark) : light ? btn.quoteLight : btn.quote}
+      className={outline ? btn.line : btn.quote}
     >
       <FileText className="size-5 shrink-0" aria-hidden="true" />
       {label}
@@ -249,28 +244,28 @@ function Hero({
       alt={imageAlt ?? ""}
       fetchPriority="high"
       decoding="async"
-      className="aspect-4/3 w-full rounded-[4px] object-cover"
+      className="aspect-4/3 w-full rounded-2xl object-cover"
     />
   ) : null);
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="bg-concrete">
       <Container
         className={`grid gap-10 py-12 md:py-16 lg:items-center lg:gap-16 lg:py-20 ${
           side ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" : ""
         }`}
       >
         <div>
-          <p className="eyebrow text-accent">{eyebrow}</p>
+          <p className="eyebrow text-accent-ink">{eyebrow}</p>
           <h1 className="mt-4 max-w-3xl display-1 text-balance">{title}</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-foreground/80 md:text-lg">{lead}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">{lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
           {callLine && (
-            <p className="mt-5 text-sm text-ink-foreground/75">
+            <p className="mt-5 text-sm text-muted-foreground">
               Or call{" "}
               <a
                 href={site.phoneHref}
                 onClick={() => track("call_clicked", { zone: "hero" })}
-                className="inline-flex min-h-11 items-center font-semibold text-ink-foreground underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4"
               >
                 {site.phone}
               </a>
@@ -285,13 +280,15 @@ function Hero({
 
 function EndBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   return (
-    <section className="bg-ink text-ink-foreground">
-      <Container className="flex flex-col gap-8 py-14 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+    <section>
+      <Container className="pb-14 sm:pb-[72px] lg:pb-24">
+        <div className="cta-panel">
         <div className="max-w-xl">
           <h2 className="display-2">{title}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-foreground/80">{lead}</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-accent-foreground/85">{lead}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
+        </div>
       </Container>
     </section>
   );

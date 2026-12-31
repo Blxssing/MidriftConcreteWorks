@@ -134,12 +134,12 @@ function CategoryPage() {
     <>
       <ProductsHero
         breadcrumb={
-          <nav aria-label="Breadcrumb" className="mb-5 text-[14px] text-ink-foreground/75">
+          <nav aria-label="Breadcrumb" className="mb-5 text-[14px] text-muted-foreground">
             <Link to="/products" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
               Products
             </Link>
             <span aria-hidden="true" className="px-2">/</span>
-            <span aria-current="page" className="text-ink-foreground">
+            <span aria-current="page" className="text-foreground">
               {category.name}
             </span>
           </nav>
@@ -152,10 +152,10 @@ function CategoryPage() {
         actions={
           <>
             <WhatsAppPriceLink message={message} context={category.name} />
-            <WrittenQuoteButton product={category.name} tone="dark" />
+            <WrittenQuoteButton product={category.name} />
           </>
         }
-        footnote={<OrCall dark />}
+        footnote={<OrCall />}
       />
 
       <Section className="py-10 sm:py-14 md:py-16">
@@ -200,7 +200,7 @@ function CategoryPage() {
               {extraPhotos.map((s) =>
                 s.image ? (
                   <li key={s.image}>
-                    <figure className="overflow-hidden rounded-[4px] border border-hairline bg-card">
+                    <figure className="overflow-hidden rounded-xl border border-hairline bg-card">
                       <img
                         src={s.image}
                         alt={photoAlt(category.name, s.note)}
@@ -210,7 +210,7 @@ function CategoryPage() {
                         height={600}
                         className="aspect-4/3 w-full object-cover"
                       />
-                      <figcaption className="px-4 py-3 text-[14px] text-muted-foreground">{s.note}</figcaption>
+                      <figcaption className="px-5 py-3.5 text-[14px] text-muted-foreground">{s.note}</figcaption>
                     </figure>
                   </li>
                 ) : null,

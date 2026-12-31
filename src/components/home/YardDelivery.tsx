@@ -14,23 +14,23 @@ export function YardDelivery({ className }: { className?: string }) {
     <section
       id="yard"
       aria-labelledby="home-yard-title"
-      className={cn("scroll-mt-32 bg-ink text-ink-foreground", sectionY, className)}
+      className={cn("scroll-mt-32 bg-accent-soft", sectionY, className)}
     >
       <Wrap className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div>
-          <Eyebrow dark>Come and see</Eyebrow>
+          <Eyebrow>Come and see</Eyebrow>
           <h2 id="home-yard-title" className="display-2 mt-3 text-balance">
             See the stock before you order.
           </h2>
-          <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-foreground/85 sm:text-lg">
+          <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-muted-foreground sm:text-lg">
             Our yard is on Old Nairobi Road, along the Nakuru–Nairobi highway, next to Shiners Girls High School. Walk
             in Monday to Friday, 7:30am to 5pm, or Saturday, 7:30am to 1pm.
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[4px] border border-ink-foreground/15 p-5">
+            <div className="rounded-xl bg-card p-5 lg:p-6">
               <p className="flex items-center gap-2 font-semibold">
-                <Clock className="size-5 text-accent" aria-hidden="true" /> Opening hours
+                <Clock className="size-5 text-accent-ink" aria-hidden="true" /> Opening hours
               </p>
               <dl className="mt-3 space-y-1.5 text-[15px]">
                 {[
@@ -39,19 +39,19 @@ export function YardDelivery({ className }: { className?: string }) {
                   ["Sunday", site.hoursRows[6]?.time],
                 ].map(([d, t]) => (
                   <div key={d} className="flex justify-between gap-4">
-                    <dt className="text-ink-foreground/80">{d}</dt>
+                    <dt className="text-muted-foreground">{d}</dt>
                     <dd className="font-medium tabular-nums">{t}</dd>
                   </div>
                 ))}
               </dl>
-              <OpenNow dark className="mt-3" />
+              <OpenNow className="mt-3" />
             </div>
 
-            <div className="rounded-[4px] border border-ink-foreground/15 p-5">
+            <div className="rounded-xl bg-card p-5 lg:p-6">
               <p className="flex items-center gap-2 font-semibold">
-                <Truck className="size-5 text-accent" aria-hidden="true" /> Delivery or collection
+                <Truck className="size-5 text-accent-ink" aria-hidden="true" /> Delivery or collection
               </p>
-              <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-ink-foreground/85">
+              <ul className="mt-3 space-y-2 text-[15px] leading-relaxed text-muted-foreground">
                 <li>Nakuru town is our confirmed local delivery area.</li>
                 <li>Elsewhere, send your site location and load size and we confirm cost and lead time.</li>
                 <li>Prefer to collect? Choose collection when you ask for a quote.</li>
@@ -65,7 +65,7 @@ export function YardDelivery({ className }: { className?: string }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => track("directions_clicked", { source_page: "/" })}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] bg-accent px-5 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] motion-reduce:active:scale-100"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.98] motion-reduce:active:scale-100"
             >
               <Navigation className="size-5" aria-hidden="true" /> Get directions
               <span className="sr-only"> (opens Google Maps)</span>
@@ -74,17 +74,16 @@ export function YardDelivery({ className }: { className?: string }) {
               message={"Hello Midrift, can you deliver to my site?\nSite location:\nProduct and load size:\nDate needed:"}
               label="Check delivery on WhatsApp"
               zone="home-yard"
-              dark
             />
           </div>
-          <p className="mt-4 flex items-start gap-2 text-sm text-ink-foreground/75">
+          <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
             <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" /> {site.location}
           </p>
         </div>
 
         <div className="flex flex-col gap-6">
           {delivery && (
-            <figure className="overflow-hidden rounded-[4px]">
+            <figure className="overflow-hidden rounded-2xl bg-card">
               <img
                 src={delivery.image}
                 alt="Cabro offloaded from the delivery truck at an estate site in Nakuru County"
@@ -92,22 +91,22 @@ export function YardDelivery({ className }: { className?: string }) {
                 decoding="async"
                 className="aspect-4/3 w-full object-cover"
               />
-              <figcaption className="bg-ink-foreground/5 px-4 py-3 text-sm text-ink-foreground/80">
+              <figcaption className="px-5 py-4 text-sm text-muted-foreground">
                 {delivery.name}, {delivery.location}
               </figcaption>
             </figure>
           )}
-          <div className="rounded-[4px] border border-ink-foreground/15 p-5">
+          <div className="rounded-xl bg-card p-5 lg:p-6">
             <p className="font-display text-xl font-bold">Buying by the lorry-load?</p>
-            <p className="mt-2 text-[15px] leading-relaxed text-ink-foreground/85">
+            <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
               Contractors, developers, hardware stores and distributors work with us on bulk pricing, scheduled
               production and repeat supply.
             </p>
             <div className="mt-3 flex flex-wrap gap-x-6">
-              <Link to="/bulk-wholesale" className={cn(arrowLink, "text-ink-foreground decoration-ink-foreground/30 focus-visible:outline-accent")}>
+              <Link to="/bulk-wholesale" className={arrowLink}>
                 Trade & bulk pricing <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
-              <Link to="/delivery" className={cn(arrowLink, "text-ink-foreground decoration-ink-foreground/30 focus-visible:outline-accent")}>
+              <Link to="/delivery" className={arrowLink}>
                 Delivery areas <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
             </div>

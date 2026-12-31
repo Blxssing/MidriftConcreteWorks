@@ -193,7 +193,7 @@ export function SiteHeader() {
   const navLink =
     "relative inline-flex h-11 items-center px-2.5 text-[15px] font-semibold text-foreground/80 transition-colors hover:text-foreground xl:px-3";
   const activeBar =
-    "text-foreground after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:bg-accent xl:after:inset-x-3";
+    "text-foreground after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:rounded-full after:bg-accent xl:after:inset-x-3";
 
   return (
     <header
@@ -266,7 +266,7 @@ export function SiteHeader() {
                 >
                   <ul
                     aria-labelledby={aboutLabelId}
-                    className="raised grid gap-px overflow-hidden rounded-md border border-hairline bg-hairline"
+                    className="raised grid gap-0.5 rounded-xl border border-hairline bg-card p-2"
                   >
                     {item.children.map((c) => (
                       <li key={c.to}>
@@ -274,7 +274,7 @@ export function SiteHeader() {
                           to={c.to}
                           onClick={() => setAboutOpen(false)}
                           aria-current={isActive(pathname, c.to) ? "page" : undefined}
-                          className="flex flex-col bg-card px-4 py-3 transition-colors hover:bg-concrete aria-[current=page]:bg-concrete"
+                          className="flex flex-col rounded-md px-4 py-3 transition-colors hover:bg-concrete aria-[current=page]:bg-concrete"
                         >
                           <span className="text-[15px] font-semibold">{c.label}</span>
                           <span className="text-[13px] text-muted-foreground">{c.desc}</span>
@@ -302,7 +302,7 @@ export function SiteHeader() {
             href={site.phoneHref}
             onClick={() => track("call_clicked", { placement: "header", source_page: pathname })}
             aria-label={`Call sales on ${site.phone}`}
-            className="inline-flex h-11 items-center gap-2 rounded-md px-2 text-[15px] font-semibold tnum transition-colors hover:bg-concrete"
+            className="inline-flex h-11 items-center gap-2 rounded-full px-3 text-[15px] font-semibold tnum transition-colors hover:bg-concrete"
           >
             <Phone className="size-[18px]" aria-hidden="true" />
             <span className="hidden xl:inline">{site.phone}</span>
@@ -316,14 +316,14 @@ export function SiteHeader() {
             }
             aria-label="WhatsApp sales (opens WhatsApp)"
             title="WhatsApp sales"
-            className="inline-flex size-11 items-center justify-center rounded-md text-whatsapp transition-colors hover:bg-concrete"
+            className="inline-flex size-11 items-center justify-center rounded-full text-whatsapp transition-colors hover:bg-concrete"
           >
             <WhatsAppIcon className="size-[22px]" />
           </a>
           <button
             type="button"
             onClick={startQuote}
-            className="ios-cta inline-flex h-12 items-center rounded-md bg-accent px-5 text-[15px] font-bold text-accent-foreground"
+            className="ios-cta inline-flex h-12 items-center rounded-full bg-accent px-5 text-[15px] font-bold text-accent-foreground"
           >
             Get a quote
           </button>
@@ -334,7 +334,7 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={startQuote}
-            className="ios-cta hidden h-11 items-center sm:inline-flex rounded-md bg-accent px-3.5 text-[15px] font-bold text-accent-foreground"
+            className="ios-cta hidden h-11 items-center sm:inline-flex rounded-full bg-accent px-5 text-[15px] font-bold text-accent-foreground"
           >
             Get quote
           </button>
@@ -344,7 +344,7 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls={MENU_ID}
             onClick={() => (open ? closeMenu(false) : setOpen(true))}
-            className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-md border border-input px-2.5 text-[15px] font-semibold"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-input px-4 text-[15px] font-semibold"
           >
             {open ? (
               <X className="size-5" aria-hidden="true" />
@@ -370,7 +370,7 @@ export function SiteHeader() {
             <a
               href={site.phoneHref}
               onClick={() => track("call_clicked", { placement: "menu", source_page: pathname })}
-              className="flex h-14 items-center justify-center gap-2 rounded-md border border-input bg-card text-[15px] font-semibold"
+              className="flex h-14 items-center justify-center gap-2 rounded-full border border-input bg-card text-[15px] font-semibold"
             >
               <Phone className="size-5" aria-hidden="true" /> Call {site.phone}
             </a>
@@ -381,14 +381,14 @@ export function SiteHeader() {
               onClick={() =>
                 track("whatsapp_sales_clicked", { placement: "menu", source_page: pathname })
               }
-              className="wa-btn flex h-14 items-center justify-center gap-2 rounded-md text-[15px] font-semibold"
+              className="wa-btn flex h-14 items-center justify-center gap-2 rounded-full text-[15px] font-semibold"
             >
               <WhatsAppIcon /> WhatsApp
             </a>
             <button
               type="button"
               onClick={startQuote}
-              className="col-span-2 flex h-14 items-center justify-center rounded-md bg-accent text-[16px] font-bold text-accent-foreground"
+              className="col-span-2 flex h-14 items-center justify-center rounded-full bg-accent text-[16px] font-bold text-accent-foreground"
             >
               Get a quote
             </button>
@@ -461,7 +461,7 @@ export function SiteHeader() {
             ))}
           </div>
 
-          <div className="mt-8 rounded-md border border-hairline bg-card p-4 text-[15px]">
+          <div className="mt-8 rounded-xl border border-hairline bg-card p-5 text-[15px]">
             <p className="flex gap-2">
               <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               <span>{site.location}</span>

@@ -35,7 +35,7 @@ export function ProductCard({
   const Heading = headingLevel;
   const chips = product.applications.slice(0, 3);
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[4px] border border-hairline bg-card">
+    <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-card">
       <Link
         to="/products/$category/$product"
         params={{ category: product.category, product: product.slug }}
@@ -81,7 +81,7 @@ export function ProductCard({
           </span>
         </div>
       </Link>
-      <div className="grid gap-2 border-t border-hairline p-4">
+      <div className="grid gap-2.5 border-t border-hairline p-5">
         <WhatsAppPriceLink message={priceMessage(product.name)} context={product.name} size="sm" />
         <WrittenQuoteButton product={product.name} size="sm" />
       </div>

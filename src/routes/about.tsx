@@ -81,19 +81,19 @@ function AboutPage() {
             alt="T-beams stacked in the Midrift yard in Nakuru"
             loading="lazy"
             decoding="async"
-            className="aspect-4/3 w-full rounded-[4px] object-cover"
+            className="aspect-4/3 w-full rounded-2xl object-cover"
           />
         </div>
       </Section>
 
-      <Section dark>
+      <Section tint>
         <SectionHead eyebrow="How we work" title="Four commitments." />
-        <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
           {values.map((v) => (
-            <div key={v.code} className="border-t border-hairline-invert pt-6">
-              <span className="font-mono text-[13px] text-accent">{v.code}</span>
+            <div key={v.code} className="rounded-xl bg-card p-5 lg:p-6">
+              <span className="font-mono text-[13px] text-accent-ink">{v.code}</span>
               <h3 className="mt-3 font-display text-xl font-bold tracking-tight">{v.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-foreground/75">{v.body}</p>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{v.body}</p>
             </div>
           ))}
         </div>
@@ -101,7 +101,7 @@ function AboutPage() {
 
       <Section>
         <VisitYard />
-        <nav aria-label="More about Midrift" className="mt-12 grid gap-px overflow-hidden rounded-[4px] border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
+        <nav aria-label="More about Midrift" className="mt-12 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline sm:grid-cols-2 lg:grid-cols-4">
           {more.map((m) => (
             <Link
               key={m.to}
@@ -154,7 +154,7 @@ function seo(path: string, title: string, description: string, image = "/og-home
 }
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const btn = {
   wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95`,
   quote: `${base} bg-accent text-accent-foreground hover:brightness-95`,
@@ -176,16 +176,16 @@ function Hero({
   children: ReactNode;
 }) {
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="bg-concrete">
       <Container className="grid gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:py-20">
         <div>
-          <p className="eyebrow text-accent">{eyebrow}</p>
+          <p className="eyebrow text-accent-ink">{eyebrow}</p>
           <h1 className="mt-4 max-w-3xl display-1">{title}</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-foreground/80 md:text-lg">{lead}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">{lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
-          <p className="mt-5 text-sm text-ink-foreground/75">
+          <p className="mt-5 text-sm text-muted-foreground">
             Or call{" "}
-            <a href={site.phoneHref} className="font-semibold text-ink-foreground underline underline-offset-4">
+            <a href={site.phoneHref} className="font-semibold text-foreground underline underline-offset-4">
               {site.phone}
             </a>
           </p>
@@ -195,7 +195,7 @@ function Hero({
           alt={imageAlt}
           fetchPriority="high"
           decoding="async"
-          className="aspect-4/3 w-full rounded-[4px] object-cover"
+          className="aspect-4/3 w-full rounded-2xl object-cover"
         />
       </Container>
     </section>
@@ -204,13 +204,15 @@ function Hero({
 
 function EndBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   return (
-    <section className="bg-ink text-ink-foreground">
-      <Container className="flex flex-col gap-8 py-14 md:py-18 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+    <section>
+      <Container className="pb-14 sm:pb-[72px] lg:pb-24">
+        <div className="cta-panel">
         <div className="max-w-xl">
           <h2 className="display-2">{title}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-foreground/80">{lead}</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-accent-foreground/85">{lead}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
+        </div>
       </Container>
     </section>
   );

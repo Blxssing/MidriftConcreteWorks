@@ -55,7 +55,7 @@ export function ImageMarquee({ images }: { images: { src: string; alt: string }[
       <figure
         key={`${copy ? "b" : "a"}-${img.src}-${i}`}
         aria-hidden={copy || undefined}
-        className={cn("mr-4 w-[68vw] shrink-0 snap-start overflow-hidden rounded-[4px] md:w-[34vw]", copy && loopCopy)}
+        className={cn("mr-4 w-[68vw] shrink-0 snap-start overflow-hidden rounded-2xl md:w-[34vw]", copy && loopCopy)}
       >
         <img
           src={img.src}

@@ -108,9 +108,9 @@ function AuthPage() {
   };
 
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="bg-concrete">
       <Container className="flex min-h-[70dvh] flex-col items-center justify-center py-24 text-center md:py-32">
-        <span className="inline-flex items-center gap-2 rounded-full bg-accent/15 px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-accent">
+        <span className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-accent-foreground">
           <ShieldCheck className="size-4" /> Account access
         </span>
         <h1 className="mt-7 max-w-2xl display-1">
@@ -118,27 +118,27 @@ function AuthPage() {
         </h1>
 
         {!ready ? null : session ? (
-          <div className="mt-10 w-full max-w-md rounded-3xl border border-white/15 bg-white/5 p-8 backdrop-blur-xl">
-            <p className="text-sm text-ink-foreground/70">Signed in as</p>
+          <div className="mt-10 w-full max-w-md rounded-2xl border border-hairline bg-card p-6 sm:p-8">
+            <p className="text-sm text-muted-foreground">Signed in as</p>
             <p className="mt-1 truncate text-lg font-semibold tracking-tight">{session.email}</p>
             <button
               type="button"
               onClick={signOut}
-              className="ios-cta mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-6 py-3 text-[13px] font-bold uppercase tracking-[0.08em] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="ios-cta mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-foreground/25 bg-card px-6 py-3 text-[13px] font-bold uppercase tracking-[0.08em] transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <LogOut className="size-4" aria-hidden="true" /> Sign out
             </button>
           </div>
         ) : (
-          <div className="mt-10 w-full max-w-md rounded-3xl border border-white/15 bg-white/5 p-8 backdrop-blur-xl">
-            <p className="text-sm leading-relaxed text-ink-foreground/70">
+          <div className="mt-10 w-full max-w-md rounded-2xl border border-hairline bg-card p-6 sm:p-8">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Use your Google, Apple or Microsoft account to continue. Fast and secure — we never see your password.
             </p>
             <button
               type="button"
               onClick={() => signInWith("google")}
               disabled={busy}
-              className="ios-cta mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 text-[15px] font-semibold text-foreground shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="ios-cta mt-6 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-input bg-white px-6 py-3.5 text-[15px] font-semibold text-foreground transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <GoogleMark />
               {busy ? "Connecting…" : "Continue with Google"}
@@ -147,7 +147,7 @@ function AuthPage() {
               type="button"
               onClick={() => signInWith("apple")}
               disabled={busy}
-              className="ios-cta mt-3 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-white/25 bg-black px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="ios-cta mt-3 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-black bg-black px-6 py-3.5 text-[15px] font-semibold text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <AppleMark />
               {busy ? "Connecting…" : "Continue with Apple"}
@@ -156,17 +156,17 @@ function AuthPage() {
               type="button"
               onClick={() => signInWith("microsoft")}
               disabled={busy}
-              className="ios-cta mt-3 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-[15px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="ios-cta mt-3 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full border border-input bg-white px-6 py-3.5 text-[15px] font-semibold text-foreground transition-transform duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <MicrosoftMark />
               {busy ? "Connecting…" : "Continue with Microsoft"}
             </button>
             {error && (
-              <p role="alert" className="mt-4 text-sm text-red-300">
+              <p role="alert" className="mt-4 text-sm text-destructive">
                 {error}
               </p>
             )}
-            <p className="mt-6 text-xs text-ink-foreground/50">
+            <p className="mt-6 text-xs text-muted-foreground">
               Questions? WhatsApp us on {site.phone}.
             </p>
           </div>

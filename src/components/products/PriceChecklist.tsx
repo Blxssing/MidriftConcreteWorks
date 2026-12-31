@@ -10,7 +10,7 @@ export const PRICE_CHECKLIST = [
   "When you need it",
 ] as const;
 
-export function PriceChecklist({ className, dark }: { className?: string; dark?: boolean }) {
+export function PriceChecklist({ className }: { className?: string }) {
   return (
     <div className={className}>
       <h3 className="font-display text-lg font-extrabold leading-tight">What to send us for a price</h3>
@@ -18,7 +18,7 @@ export function PriceChecklist({ className, dark }: { className?: string; dark?:
         {PRICE_CHECKLIST.map((item) => (
           <li key={item} className="flex items-start gap-2.5 text-[15px] leading-snug">
             <Check
-              className={cn("mt-0.5 size-[18px] shrink-0", dark ? "text-accent" : "text-accent-ink")}
+              className="mt-0.5 size-[18px] shrink-0 text-accent-ink"
               aria-hidden="true"
             />
             {item}

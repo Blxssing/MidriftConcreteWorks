@@ -50,15 +50,15 @@ const channels = [
 
 function YardCard() {
   return (
-    <div className="rounded-[4px] border border-hairline-invert bg-ink-foreground/5 p-6 md:p-8">
-      <p className="eyebrow text-accent">Visit the yard</p>
+    <div className="rounded-xl border border-hairline bg-card p-6 md:p-8">
+      <p className="eyebrow text-accent-ink">Visit the yard</p>
       <p className="mt-3 flex items-start gap-2 text-[17px] font-semibold">
-        <MapPin className="mt-1 size-4 shrink-0 text-accent" aria-hidden="true" />
+        <MapPin className="mt-1 size-4 shrink-0 text-accent-ink" aria-hidden="true" />
         {site.location}
       </p>
-      <p className="mt-2 text-[15px] leading-relaxed text-ink-foreground/75">{YARD_LANDMARK}</p>
-      <p className="mt-5 flex items-start gap-2 text-[15px] leading-relaxed text-ink-foreground/85">
-        <Clock className="mt-1 size-4 shrink-0 text-accent" aria-hidden="true" />
+      <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{YARD_LANDMARK}</p>
+      <p className="mt-5 flex items-start gap-2 text-[15px] leading-relaxed text-muted-foreground">
+        <Clock className="mt-1 size-4 shrink-0 text-accent-ink" aria-hidden="true" />
         {site.hours}
       </p>
       <a
@@ -66,7 +66,7 @@ function YardCard() {
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => track("directions_clicked", { zone: "contact-hero" })}
-        className={`${btn.lineDark} mt-6 w-full sm:w-auto`}
+        className={`${btn.line} mt-6 w-full sm:w-auto`}
       >
         <Navigation className="size-4" aria-hidden="true" /> Get directions
       </a>
@@ -85,17 +85,17 @@ function ContactPage() {
         callLine={false}
       >
         <WaLink zone="contact-hero" message={WA_MESSAGE} />
-        <a href={site.phoneHref} onClick={() => track("call_clicked", { zone: "contact-hero" })} className={btn.lineDark}>
+        <a href={site.phoneHref} onClick={() => track("call_clicked", { zone: "contact-hero" })} className={btn.line}>
           <Phone className="size-5" aria-hidden="true" /> Call {site.phone}
         </a>
         <QuoteButton outline />
       </Hero>
 
       <Section>
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-16">
           <div>
             <p className="eyebrow">Direct lines</p>
-            <ul className="mt-5 divide-y divide-hairline overflow-hidden rounded-[4px] border border-hairline bg-card">
+            <ul className="divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-card">
               {channels.map((d) => {
                 const Icon = d.icon;
                 return (
@@ -120,7 +120,7 @@ function ContactPage() {
             </ul>
 
             <p className="eyebrow mt-10">Talk to a person</p>
-            <ul className="mt-5 divide-y divide-hairline overflow-hidden rounded-[4px] border border-hairline bg-card">
+            <ul className="mt-5 divide-y divide-hairline overflow-hidden rounded-xl border border-hairline bg-card">
               {salesTeam.map((m) => (
                 <li key={m.phone}>
                   <a
@@ -178,14 +178,11 @@ function seo(path: string, title: string, description: string, image = "/og-home
 }
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const btn = {
-  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-accent`,
-  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-accent`,
-  lineDark: `${base} border border-ink-foreground/40 text-ink-foreground hover:bg-ink-foreground/10 focus-visible:outline-accent`,
-  waLight: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
-  quoteLight: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
-  line: `${base} border border-hairline bg-background px-3 text-foreground hover:border-foreground focus-visible:outline-ink`,
+  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
+  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
+  line: `${base} border border-foreground/25 bg-card text-foreground hover:border-foreground focus-visible:outline-ink`,
 };
 
 /** Real WhatsApp link (wa.me, main sales line) with a pre-filled message. */
@@ -193,13 +190,11 @@ function WaLink({
   message,
   label = "Get my price on WhatsApp",
   zone,
-  light,
   href,
 }: {
   message: string;
   label?: ReactNode;
   zone: string;
-  light?: boolean;
   /** Override for a different WhatsApp target (e.g. the engineer's line). */
   href?: string;
 }) {
@@ -210,7 +205,7 @@ function WaLink({
       rel="noopener noreferrer"
       data-cta-zone={zone}
       onClick={() => track("whatsapp_clicked", { zone })}
-      className={light ? btn.waLight : btn.wa}
+      className={btn.wa}
     >
       <MessageCircle className="size-5 shrink-0" aria-hidden="true" />
       {label}
@@ -223,12 +218,10 @@ function WaLink({
 function QuoteButton({
   label = "Get a written quote",
   product,
-  light,
   outline,
 }: {
   label?: ReactNode;
   product?: string;
-  light?: boolean;
   outline?: boolean;
 }) {
   const { openQuote } = useQuote();
@@ -237,7 +230,7 @@ function QuoteButton({
       type="button"
       aria-haspopup="dialog"
       onClick={() => openQuote({ sourcePage: PATH, ...(product ? { product } : {}) })}
-      className={outline ? (light ? btn.line : btn.lineDark) : light ? btn.quoteLight : btn.quote}
+      className={outline ? btn.line : btn.quote}
     >
       <FileText className="size-5 shrink-0" aria-hidden="true" />
       {label}
@@ -271,28 +264,28 @@ function Hero({
       alt={imageAlt ?? ""}
       fetchPriority="high"
       decoding="async"
-      className="aspect-4/3 w-full rounded-[4px] object-cover"
+      className="aspect-4/3 w-full rounded-2xl object-cover"
     />
   ) : null);
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="bg-concrete">
       <Container
         className={`grid gap-10 py-12 md:py-16 lg:items-center lg:gap-16 lg:py-20 ${
           side ? "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]" : ""
         }`}
       >
         <div>
-          <p className="eyebrow text-accent">{eyebrow}</p>
+          <p className="eyebrow text-accent-ink">{eyebrow}</p>
           <h1 className="mt-4 max-w-3xl display-1 text-balance">{title}</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-foreground/80 md:text-lg">{lead}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">{lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
           {callLine && (
-            <p className="mt-5 text-sm text-ink-foreground/75">
+            <p className="mt-5 text-sm text-muted-foreground">
               Or call{" "}
               <a
                 href={site.phoneHref}
                 onClick={() => track("call_clicked", { zone: "hero" })}
-                className="inline-flex min-h-11 items-center font-semibold text-ink-foreground underline underline-offset-4"
+                className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4"
               >
                 {site.phone}
               </a>
@@ -307,13 +300,15 @@ function Hero({
 
 function EndBand({ title, lead, children }: { title: string; lead: string; children: ReactNode }) {
   return (
-    <section className="bg-ink text-ink-foreground">
-      <Container className="flex flex-col gap-8 py-14 lg:flex-row lg:items-end lg:justify-between lg:py-24">
+    <section>
+      <Container className="pb-14 sm:pb-[72px] lg:pb-24">
+        <div className="cta-panel">
         <div className="max-w-xl">
           <h2 className="display-2">{title}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-foreground/80">{lead}</p>
+          <p className="mt-4 text-[17px] leading-relaxed text-accent-foreground/85">{lead}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
+        </div>
       </Container>
     </section>
   );

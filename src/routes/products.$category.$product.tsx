@@ -212,7 +212,7 @@ function ProductPage() {
                   </ul>
                 </div>
               ) : null}
-              <PriceChecklist className="mt-8 rounded-[4px] border border-hairline bg-card p-4 sm:p-5 md:hidden" />
+              <PriceChecklist className="mt-8 rounded-xl border border-hairline bg-card p-5 md:hidden" />
               {showArea ? (
                 <div className="mt-6 max-w-md">
                   <AreaCalculator product={product.name} />
@@ -229,17 +229,17 @@ function ProductPage() {
               </div>
             </section>
 
-            <section aria-labelledby="quality-h" className="rounded-[4px] bg-ink p-6 text-ink-foreground sm:p-8">
+            <section aria-labelledby="quality-h" className="rounded-2xl bg-accent-soft p-6 sm:p-8 lg:p-10">
               <h2 id="quality-h" className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
                 Made the same way, every batch.
               </h2>
-              <p className="mt-4 max-w-[60ch] leading-relaxed text-ink-foreground/85">
+              <p className="mt-4 max-w-[60ch] leading-relaxed text-muted-foreground">
                 {product.name} is manufactured through the same controlled mixing, moulding, compaction and curing
                 sequence used across our range, so units are dimensionally consistent from batch to batch.
               </p>
               <Link
                 to="/quality"
-                className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
               >
                 How we make it <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -256,7 +256,7 @@ function ProductPage() {
           </div>
 
           <aside aria-label={`Get a price for ${product.name}`} className="hidden md:block">
-            <div className="sticky top-[calc(var(--site-header-offset,0px)+1.5rem)] rounded-[4px] border border-hairline bg-card p-5 lg:p-6">
+            <div className="sticky top-[calc(var(--site-header-offset,0px)+1.5rem)] rounded-xl border border-hairline bg-card p-5 lg:p-6">
               <p className="font-display text-xl font-extrabold leading-tight">Get a price for {product.name}</p>
               <PriceChecklist className="mt-5" />
               <div className="mt-6 grid gap-3">

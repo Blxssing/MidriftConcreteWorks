@@ -27,10 +27,10 @@ export function AreaCalculator({ product }: { product: string }) {
     : `Hello Midrift, I would like a price for ${product}. Area: … m². Site location: …`;
 
   const inputCls =
-    "h-12 w-full rounded-[4px] border border-hairline bg-background px-3 text-[16px] tabular-nums outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink/30";
+    "h-12 w-full rounded-lg border border-hairline bg-background px-3 text-[16px] tabular-nums outline-none focus-visible:border-ink focus-visible:ring-2 focus-visible:ring-ink/30";
 
   return (
-    <div className="rounded-[4px] border border-hairline bg-card p-4 sm:p-5">
+    <div className="rounded-xl border border-hairline bg-card p-5 lg:p-6">
       <h3 className="font-display text-lg font-extrabold leading-tight">Work out your area</h3>
       <p className="mt-1 text-[14px] text-muted-foreground">Measure the paved area in metres. We confirm the number of pieces with your quote.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
@@ -92,7 +92,7 @@ export function AreaCalculator({ product }: { product: string }) {
           type="button"
           aria-haspopup="dialog"
           onClick={() => openQuote({ product, quantity: String(Math.round(total * 100) / 100), unit: "square metres" })}
-          className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-md border border-ink/80 px-4 text-[15px] font-semibold transition-colors hover:bg-ink hover:text-ink-foreground"
+          className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-foreground/25 bg-card px-4 text-[15px] font-semibold transition-colors hover:border-foreground"
         >
           Add this area to a written quote
         </button>

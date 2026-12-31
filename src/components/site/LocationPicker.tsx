@@ -75,7 +75,7 @@ export function LocationPicker({
       ref={el}
       role="application"
       aria-label="Map — tap or click to place your delivery location pin"
-      className="h-64 w-full overflow-hidden rounded-[4px] border border-hairline bg-concrete"
+      className="h-64 w-full isolate overflow-hidden rounded-lg border border-hairline bg-concrete"
     />
   );
 }

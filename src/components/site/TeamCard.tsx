@@ -10,7 +10,7 @@ export function TeamCard({ member, featured = false }: { member: TeamMember; fea
   const heading = member.name ?? member.position;
   return (
     <article
-      className={`group flex h-full flex-col overflow-hidden rounded-[4px] border border-hairline bg-card ${
+      className={`group flex h-full flex-col overflow-hidden rounded-xl border border-hairline bg-card ${
         featured ? "sm:grid sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" : ""
       }`}
     >

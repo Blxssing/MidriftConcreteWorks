@@ -19,9 +19,9 @@ export function WhatWeDo({ className }: { className?: string }) {
     <section id="what-we-do" aria-labelledby="home-wwd-title" className={cn("scroll-mt-32", sectionY, className)}>
       <Wrap>
         <Heading id="home-wwd-title" eyebrow="What we do" title="We make it, we load it, we deliver it." />
-        <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5">
           {capabilities.map((c) => (
-            <li key={c.code} className="border-t-2 border-foreground pt-4">
+            <li key={c.code} className="rounded-xl bg-concrete p-5 lg:p-6">
               <span className="font-mono text-[13px] font-medium text-muted-foreground">{c.code}</span>
               <h3 className="mt-1 font-display text-xl font-bold leading-tight">{c.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{c.body}</p>
@@ -30,7 +30,7 @@ export function WhatWeDo({ className }: { className?: string }) {
         </ul>
 
         <div id="quality" className="mt-14 grid scroll-mt-32 items-center gap-8 lg:mt-20 lg:grid-cols-2 lg:gap-14">
-          <figure className="overflow-hidden rounded-[4px] bg-concrete">
+          <figure className="overflow-hidden rounded-2xl bg-concrete">
             <img
               src={kenhaMarkers.url}
               alt="Road reserve boundary markers cast at the Midrift yard in Nakuru"

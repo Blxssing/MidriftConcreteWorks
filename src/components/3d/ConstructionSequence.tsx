@@ -62,11 +62,11 @@ export function ConstructionSequence() {
   }, [enabled, cap.reducedMotion]);
 
   return (
-    <section ref={sectionRef} className="relative bg-ink text-ink-foreground" id="build">
+    <section ref={sectionRef} className="relative bg-concrete" id="build">
       <div className="relative h-[260vh] md:h-[300vh]">
         <div className="sticky top-0 flex h-dvh flex-col justify-center overflow-hidden">
           <div aria-hidden="true" className="absolute inset-0 opacity-75">
-            <div className="scene-atmosphere-dark absolute inset-0" />
+            <div className="scene-atmosphere absolute inset-0" />
             {enabled && (
               <Suspense fallback={null}>
                 <ConstructionScene
@@ -79,20 +79,20 @@ export function ConstructionSequence() {
           </div>
 
           <Container className="relative">
-            <p className="eyebrow text-accent">From unit to structure</p>
+            <p className="eyebrow text-accent-ink">From unit to structure</p>
             <h2 className="mt-4 max-w-2xl display-2">
               Every wall starts as a single precast unit.
             </h2>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-foreground/70">
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
               Consistent dimensions and controlled curing are what let thousands of individual units
               come together into one straight, stable structure on site.
             </p>
             <div className="mt-10 grid max-w-3xl gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
               {stages.map((s) => (
-                <div key={s.code} className="border-t border-hairline-invert pt-4">
-                  <span className="font-mono text-xs text-accent">{s.code}</span>
+                <div key={s.code} className="border-t border-hairline pt-4">
+                  <span className="font-mono text-xs text-accent-ink">{s.code}</span>
                   <h3 className="mt-2 font-display text-lg tracking-tight">{s.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-foreground/60">{s.body}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
                 </div>
               ))}
             </div>

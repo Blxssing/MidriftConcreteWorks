@@ -7,23 +7,14 @@ import { TBC } from "@/data/products";
 import { track } from "@/lib/analytics";
 import { useQuote } from "./QuoteProvider";
 import { WhatsAppIcon } from "./SocialIcons";
-import { Parallax } from "@/components/motion/Parallax";
 
-/* ── Shared button looks (inspiration.md 3.3–3.4: 4px radius, 15px 600, sentence case) ── */
+/* ── Shared button looks: pill, 15px 600, sentence case ── */
 
 const btnBase =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-md px-5 text-[15px] font-semibold transition-[background-color,border-color,color,filter,transform] duration-150 active:scale-[0.98]";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-[background-color,border-color,color,filter,transform] duration-150 active:scale-[0.98]";
 
-/** Secondary outline button, light or dark surface. */
-function outline(dark?: boolean) {
-  return cn(
-    btnBase,
-    "border",
-    dark
-      ? "border-hairline-invert text-ink-foreground hover:bg-ink-foreground/10"
-      : "border-input bg-card text-foreground hover:bg-concrete",
-  );
-}
+/** Secondary outline button. */
+const outline = cn(btnBase, "border border-input bg-card text-foreground hover:bg-concrete");
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
   return (
@@ -33,23 +24,22 @@ export function Container({ children, className }: { children: ReactNode; classN
   );
 }
 
-/** Section padding: phone 56px, tablet 72px, desktop 112px. */
+/** Section padding: phone 56px, tablet 72px, desktop 104px. `tint` gives a pale amber band. */
 export function Section({
   children,
   className,
-  dark,
+  tint,
   id,
 }: {
   children: ReactNode;
   className?: string;
-  dark?: boolean;
+  tint?: boolean;
   id?: string;
 }) {
   return (
     <section
       id={id}
-      data-surface={dark ? "dark" : undefined}
-      className={cn("py-14 sm:py-[72px] lg:py-28", dark && "bg-ink text-ink-foreground", className)}
+      className={cn("py-14 sm:py-[72px] lg:py-[104px]", tint && "bg-accent-soft", className)}
     >
       <Container>{children}</Container>
     </section>
@@ -90,37 +80,41 @@ export function PageHero({
   imageAlt?: string | undefined;
 }) {
   return (
-    <section data-surface="dark" className="relative overflow-hidden bg-ink text-ink-foreground">
-      {image && (
-        <Parallax className="absolute inset-0" distance={16}>
-          {/* Decorative backdrop under a strong ink scrim; the title says what the page is. */}
+    <section className="bg-concrete">
+      <Container
+        className={cn(
+          "grid gap-10 py-12 sm:py-16 lg:items-center lg:gap-16 lg:py-20",
+          image && "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]",
+        )}
+      >
+        <div>
+          <p className="eyebrow text-accent-ink">{eyebrow}</p>
+          <h1 className="display-1 mt-4 max-w-4xl">{title}</h1>
+          {lead && <p className="lead measure mt-5 text-muted-foreground">{lead}</p>}
+          <div className="mt-8 flex flex-wrap gap-3">
+            <QuoteCTA />
+            <WhatsAppCTA />
+          </div>
+          <p className="mt-4 text-[15px] text-muted-foreground">
+            Or call{" "}
+            <a
+              href={site.phoneHref}
+              className="font-semibold text-foreground underline underline-offset-4 tnum"
+            >
+              {site.phone}
+            </a>
+          </p>
+        </div>
+        {image && (
           <img
             src={image}
             alt={imageAlt ?? ""}
             loading="eager"
             fetchPriority="high"
             decoding="async"
-            className="size-full scale-[1.04] object-cover opacity-25"
+            className="aspect-4/3 w-full rounded-2xl object-cover"
           />
-        </Parallax>
-      )}
-      <Container className="relative py-14 sm:py-20 lg:py-28">
-        <p className="eyebrow text-accent">{eyebrow}</p>
-        <h1 className="display-1 mt-4 max-w-4xl">{title}</h1>
-        {lead && <p className="lead measure mt-5 text-ink-foreground/85">{lead}</p>}
-        <div className="mt-8 flex flex-wrap gap-3">
-          <QuoteCTA />
-          <WhatsAppCTA dark />
-        </div>
-        <p className="mt-4 text-[15px] text-ink-foreground/80">
-          Or call{" "}
-          <a
-            href={site.phoneHref}
-            className="font-semibold text-ink-foreground underline underline-offset-4 tnum"
-          >
-            {site.phone}
-          </a>
-        </p>
+        )}
       </Container>
     </section>
   );
@@ -171,12 +165,10 @@ function defaultWhatsAppMessage(product?: string) {
 export function WhatsAppCTA({
   product,
   message,
-  dark,
   label = "Get my price on WhatsApp",
 }: {
   product?: string;
   message?: string;
-  dark?: boolean;
   label?: string;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -193,7 +185,7 @@ export function WhatsAppCTA({
           product: product ?? "none",
         })
       }
-      className={cn(btnBase, "wa-btn", dark && "border-transparent")}
+      className={cn(btnBase, "wa-btn")}
     >
       <WhatsAppIcon />
       {label}
@@ -212,14 +204,14 @@ export function WhatsAppBanner({
   message?: string;
 }) {
   return (
-    <div className="wa-callout flex flex-col gap-5 rounded-md p-6 md:flex-row md:items-center md:justify-between md:p-8">
+    <div className="wa-callout flex flex-col gap-6 rounded-2xl p-6 md:flex-row md:items-center md:justify-between md:p-8">
       <div className="max-w-xl">
         <h3 className="display-3">{title}</h3>
         <p className="mt-2 text-[15px] text-muted-foreground">{lead}</p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <WhatsAppCTA label="Chat to sales on WhatsApp" {...(message ? { message } : {})} />
-        <a href={site.whatsappCatalog} target="_blank" rel="noreferrer" className={outline()}>
+        <a href={site.whatsappCatalog} target="_blank" rel="noreferrer" className={outline}>
           <WhatsAppIcon className="text-whatsapp" /> WhatsApp catalogue
         </a>
       </div>
@@ -231,18 +223,16 @@ export function WhatsAppBanner({
 export function EmailCTA({
   product,
   subject,
-  dark,
 }: {
   product?: string;
   subject?: string;
-  dark?: boolean;
 }) {
   const href = product ? productEmailLink(product) : emailLink(subject);
   return (
     <a
       href={href}
       onClick={() => track("email_sales_clicked", { placement: "cta" })}
-      className={outline(dark)}
+      className={outline}
     >
       <Mail className="size-5" aria-hidden="true" /> Email sales
     </a>
@@ -250,31 +240,31 @@ export function EmailCTA({
 }
 
 /** Opens the yard location in Google Maps. */
-export function MapCTA({ dark }: { dark?: boolean }) {
+export function MapCTA() {
   return (
-    <a href={site.mapsUrl} target="_blank" rel="noreferrer" className={outline(dark)}>
+    <a href={site.mapsUrl} target="_blank" rel="noreferrer" className={outline}>
       <MapPin className="size-5" aria-hidden="true" /> Get directions
     </a>
   );
 }
 
 /** Opens the Google reviews for the yard. */
-export function ReviewsCTA({ dark }: { dark?: boolean }) {
+export function ReviewsCTA() {
   return (
-    <a href={site.reviewsUrl} target="_blank" rel="noreferrer" className={outline(dark)}>
+    <a href={site.reviewsUrl} target="_blank" rel="noreferrer" className={outline}>
       <Star className="size-5" aria-hidden="true" /> Read our Google reviews
     </a>
   );
 }
 
 /** Opens the phone dialler on the sales line. */
-export function CallCTA({ dark }: { dark?: boolean }) {
+export function CallCTA() {
   return (
     <a
       href={site.phoneHref}
       onClick={() => track("call_clicked", { placement: "cta" })}
       aria-label={`Call sales on ${site.phone}`}
-      className={cn(outline(dark), "tnum")}
+      className={cn(outline, "tnum")}
     >
       <Phone className="size-5" aria-hidden="true" /> {site.phone}
     </a>
@@ -289,16 +279,18 @@ export function CTABand({
   lead?: string;
 }) {
   return (
-    <section className="border-y border-hairline bg-concrete">
-      <Container className="flex flex-col gap-6 py-14 sm:py-[72px] lg:flex-row lg:items-end lg:justify-between">
-        <div className="max-w-xl">
-          <h2 className="display-2">{title}</h2>
-          <p className="mt-3 text-muted-foreground">{lead}</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <WhatsAppCTA />
-          <QuoteCTA />
-          <CallCTA />
+    <section>
+      <Container className="py-14 sm:py-[72px] lg:py-[104px]">
+        <div className="cta-panel">
+          <div className="max-w-xl">
+            <h2 className="display-2">{title}</h2>
+            <p className="mt-3 text-accent-foreground/85">{lead}</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <WhatsAppCTA />
+            <QuoteCTA />
+            <CallCTA />
+          </div>
         </div>
       </Container>
     </section>
@@ -308,12 +300,12 @@ export function CTABand({
 export function Gallery({ images, alt }: { images: string[]; alt: string }) {
   if (!images.length) return null;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
       {images.map((src, i) => (
         <figure
           key={src + i}
           className={cn(
-            "overflow-hidden rounded-md border border-hairline bg-concrete",
+            "overflow-hidden rounded-xl border border-hairline bg-concrete",
             i === 0 && "sm:col-span-2",
           )}
         >
@@ -368,7 +360,7 @@ export function PhotoSlots({
         {withPhotos.map((s) => (
           <figure
             key={s.label}
-            className="flex flex-col overflow-hidden rounded-md border border-hairline bg-card"
+            className="flex flex-col overflow-hidden rounded-xl border border-hairline bg-card"
           >
             <div className="media-zoom">
               <img
@@ -379,7 +371,7 @@ export function PhotoSlots({
                 className="aspect-4/3 w-full object-cover"
               />
             </div>
-            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-4 py-3">
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline px-5 py-4">
               <span className="text-[15px] font-semibold">{s.label}</span>
               <WhatsAppCTA product={s.label} message={s.cta.message} label="Ask on WhatsApp" />
             </figcaption>

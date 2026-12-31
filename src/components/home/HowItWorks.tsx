@@ -32,10 +32,10 @@ export function HowItWorks({ className }: { className?: string }) {
       <Wrap className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-16">
         <div>
           <Heading id="home-order-title" eyebrow="How to order" title="Four steps from message to site." />
-          <ol className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5">
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:gap-5">
             {steps.map((s) => (
-              <li key={s.n} className="rounded-[4px] border border-hairline bg-card p-5">
-                <span className="inline-flex size-10 items-center justify-center rounded-[4px] bg-ink font-mono text-sm font-semibold text-ink-foreground">
+              <li key={s.n} className="rounded-xl border border-hairline bg-card p-5 lg:p-6">
+                <span className="inline-flex size-10 items-center justify-center rounded-full bg-ink font-mono text-sm font-semibold text-ink-foreground">
                   {s.n}
                 </span>
                 <h3 className="mt-4 font-display text-xl font-bold leading-tight">{s.title}</h3>

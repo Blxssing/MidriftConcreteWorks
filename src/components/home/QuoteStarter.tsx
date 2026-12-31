@@ -37,14 +37,14 @@ export function QuoteStarter({ className, headingLevel = "h2" }: { className?: s
   };
 
   const field =
-    "block w-full min-h-12 rounded-[4px] border border-hairline bg-background px-3 text-base text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/20";
+    "block w-full min-h-12 rounded-lg border border-hairline bg-background px-3 text-base text-foreground outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-foreground/20";
   const label = "mb-1.5 block text-sm font-semibold text-foreground";
 
   return (
     <form
       onSubmit={onSubmit}
       aria-labelledby={`${uid}-title`}
-      className={cn("rounded-[4px] border border-hairline bg-card p-5 text-card-foreground shadow-sm sm:p-6", className)}
+      className={cn("rounded-xl border border-hairline bg-card p-5 text-card-foreground shadow-sm sm:p-6", className)}
     >
       <H id={`${uid}-title`} className="font-display text-xl font-bold leading-tight">
         Start a written quote
@@ -122,7 +122,7 @@ export function QuoteStarter({ className, headingLevel = "h2" }: { className?: s
       <button
         type="submit"
         aria-haspopup="dialog"
-        className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-accent px-5 text-[15px] font-semibold text-accent-foreground transition-[transform,filter] duration-150 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.98] motion-reduce:active:scale-100"
+        className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 text-[15px] font-semibold text-accent-foreground transition-[transform,filter] duration-150 hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground active:scale-[0.98] motion-reduce:active:scale-100"
       >
         Continue
         <ArrowRight className="size-5" aria-hidden="true" />

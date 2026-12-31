@@ -127,9 +127,9 @@ function ReadyMixPage() {
             </p>
 
             <h2 className="mt-16 display-2">Supply, delivery and testing</h2>
-            <dl className="mt-8 grid gap-px overflow-hidden rounded-[4px] border border-hairline bg-hairline md:grid-cols-2">
+            <dl className="mt-8 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-2">
               {facts.map((f) => (
-                <div key={f.k} className="bg-background p-6">
+                <div key={f.k} className="bg-background p-5 md:last:odd:col-span-2 lg:p-6">
                   <dt className="font-display text-lg font-bold tracking-tight">{f.k}</dt>
                   <dd className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{f.v}</dd>
                 </div>
@@ -138,7 +138,7 @@ function ReadyMixPage() {
           </div>
 
           <aside aria-label="Book a pour" className="lg:sticky lg:top-28 lg:self-start">
-            <div className="rounded-[4px] border border-hairline bg-card p-6">
+            <div className="rounded-xl border border-hairline bg-card p-6">
               <p className="eyebrow">Book a pour</p>
               <h2 className="mt-3 font-display text-2xl font-bold tracking-tight">Get a written price</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">Send us:</p>
@@ -151,10 +151,10 @@ function ReadyMixPage() {
                 ))}
               </ul>
               <div className="mt-6 grid gap-3">
-                <a href={whatsappLink(WA_MESSAGE)} target="_blank" rel="noreferrer" className={btn.waLight}>
+                <a href={whatsappLink(WA_MESSAGE)} target="_blank" rel="noreferrer" className={btn.wa}>
                   <MessageCircle className="size-5" aria-hidden="true" /> Book a pour on WhatsApp
                 </a>
-                <button type="button" onClick={() => openQuote({ product: PRODUCT })} className={btn.quoteLight}>
+                <button type="button" onClick={() => openQuote({ product: PRODUCT })} className={btn.quote}>
                   <FileText className="size-5" aria-hidden="true" /> Get a written quote
                 </button>
                 <a href={site.phoneHref} className={btn.line}>
@@ -166,13 +166,13 @@ function ReadyMixPage() {
         </div>
       </Section>
 
-      <Section dark>
+      <Section tint>
         <SectionHead eyebrow="Ordering" title="How to order a pour" />
         <ol className="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s} className="border-t border-hairline-invert pt-5">
-              <span className="font-mono text-[13px] text-accent">{String(i + 1).padStart(2, "0")}</span>
-              <p className="mt-3 text-[15px] leading-relaxed text-ink-foreground/80">{s}</p>
+            <li key={s} className="border-t border-hairline pt-5">
+              <span className="font-mono text-[13px] text-accent-ink">{String(i + 1).padStart(2, "0")}</span>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{s}</p>
             </li>
           ))}
         </ol>
@@ -184,7 +184,7 @@ function ReadyMixPage() {
             <FileText className="size-5" aria-hidden="true" /> Get a written quote
           </button>
         </div>
-        <p className="mt-6 text-sm text-ink-foreground/75">
+        <p className="mt-6 text-sm text-muted-foreground">
           Yard and office: {site.address} · {site.hours}
         </p>
       </Section>
@@ -228,12 +228,10 @@ function seo(path: string, title: string, description: string, image = "/og-home
 }
 
 const base =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-[4px] px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold leading-tight transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100";
 const btn = {
-  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-accent`,
-  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-accent`,
-  waLight: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
-  quoteLight: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
+  wa: `${base} bg-whatsapp text-whatsapp-foreground hover:brightness-95 focus-visible:outline-ink`,
+  quote: `${base} bg-accent text-accent-foreground hover:brightness-95 focus-visible:outline-ink`,
   line: `${base} border border-hairline bg-background text-foreground hover:border-foreground focus-visible:outline-ink`,
 };
 
@@ -253,16 +251,16 @@ function Hero({
   children: ReactNode;
 }) {
   return (
-    <section className="bg-ink text-ink-foreground">
+    <section className="bg-concrete">
       <Container className="grid gap-10 py-12 md:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:py-20">
         <div>
-          <p className="eyebrow text-accent">{eyebrow}</p>
+          <p className="eyebrow text-accent-ink">{eyebrow}</p>
           <h1 className="mt-4 max-w-3xl display-1">{title}</h1>
-          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-ink-foreground/80 md:text-lg">{lead}</p>
+          <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted-foreground md:text-lg">{lead}</p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">{children}</div>
-          <p className="mt-5 text-sm text-ink-foreground/75">
+          <p className="mt-5 text-sm text-muted-foreground">
             Or call{" "}
-            <a href={site.phoneHref} className="font-semibold text-ink-foreground underline underline-offset-4">
+            <a href={site.phoneHref} className="font-semibold text-foreground underline underline-offset-4">
               {site.phone}
             </a>
           </p>
@@ -272,7 +270,7 @@ function Hero({
           alt={imageAlt}
           fetchPriority="high"
           decoding="async"
-          className="aspect-4/3 w-full rounded-[4px] object-cover"
+          className="aspect-4/3 w-full rounded-2xl object-cover"
         />
       </Container>
     </section>
