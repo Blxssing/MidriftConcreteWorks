@@ -43,7 +43,7 @@ export function HomeHero() {
                   id="home-hero-title"
                   className="display-1 text-balance text-[2.25rem]! leading-[1.02]! sm:text-[2.75rem]! lg:text-[3.5rem]! xl:text-[4rem]!"
                 >
-                  Cabro, blocks, T-beams and culverts, made in our own Nakuru yard.
+                  Cabro, blocks, <span className="whitespace-nowrap">T-beams</span> and culverts, made in our own Nakuru yard.
                 </h1>
                 <p className="mt-5 max-w-[60ch] text-[17px] leading-relaxed text-muted-foreground sm:text-lg lg:text-xl">
                   We make 40 precast products and supply ready-mix concrete. Send us the product, quantity and site
