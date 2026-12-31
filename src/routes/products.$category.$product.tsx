@@ -227,19 +227,9 @@ function ProductPage() {
               <div className="mt-5">
                 <SpecBlock product={product} />
               </div>
-            </section>
-
-            <section aria-labelledby="quality-h" className="rounded-2xl bg-accent-soft p-6 sm:p-8 lg:p-10">
-              <h2 id="quality-h" className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
-                Made the same way, every batch.
-              </h2>
-              <p className="mt-4 max-w-[60ch] leading-relaxed text-muted-foreground">
-                {product.name} is manufactured through the same controlled mixing, moulding, compaction and curing
-                sequence used across our range, so units are dimensionally consistent from batch to batch.
-              </p>
               <Link
                 to="/quality"
-                className="mt-5 inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
+                className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-accent-ink hover:underline focus-visible:outline-2 focus-visible:outline-ink"
               >
                 How we make it <ArrowRight className="size-4" aria-hidden="true" />
               </Link>

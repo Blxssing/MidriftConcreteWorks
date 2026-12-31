@@ -3,13 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, MessageCircle } from "lucide-react";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { VisitYard } from "@/components/site/LocationMap";
-import heroImgAsset from "@/assets/road-kerbs.jpg.asset.json";
-import manufacturingImgAsset from "@/assets/tbeam-1.jpg.asset.json";
+import heroImgAsset from "@/assets/photos/road-kerbs.jpg";
+import manufacturingImgAsset from "@/assets/photos/tbeam-1.jpg";
 import { site, whatsappLink } from "@/data/site";
 
-const heroImg = heroImgAsset.url;
+const heroImg = heroImgAsset;
 
-const manufacturingImg = manufacturingImgAsset.url;
+const manufacturingImg = manufacturingImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "About Midrift Concrete Works, Nakuru";

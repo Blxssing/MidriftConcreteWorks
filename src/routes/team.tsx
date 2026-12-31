@@ -8,9 +8,9 @@ import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { TeamCard } from "@/components/site/TeamCard";
 import { VisitYard } from "@/components/site/LocationMap";
 import { membersOf, teamGroups, teamValues } from "@/data/team";
-import manufacturingImgAsset from "@/assets/tbeam-4.jpg.asset.json";
+import manufacturingImgAsset from "@/assets/photos/tbeam-4.jpg";
 
-const manufacturingImg = manufacturingImgAsset.url;
+const manufacturingImg = manufacturingImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/team";

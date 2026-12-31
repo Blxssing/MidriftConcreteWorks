@@ -4,9 +4,9 @@ import { Truck, Factory, CheckCircle2, FileText, MessageCircle } from "lucide-re
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { site, whatsappLink } from "@/data/site";
-import manufacturingImgAsset from "@/assets/tbeam-2.jpg.asset.json";
+import manufacturingImgAsset from "@/assets/photos/tbeam-2.jpg";
 
-const manufacturingImg = manufacturingImgAsset.url;
+const manufacturingImg = manufacturingImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "Ready-Mix and Precast Services in Nakuru | Midrift";

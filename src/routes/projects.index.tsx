@@ -6,7 +6,7 @@ import { site, whatsappLink } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section } from "@/components/site/primitives";
-import heroAsset from "@/assets/project-IMG-20260828-WA0003.jpg.asset.json";
+import heroAsset from "@/assets/photos/project-IMG-20260828-WA0003.jpg";
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/projects";
@@ -17,7 +17,7 @@ const WA_MESSAGE =
   "Hello Midrift, I saw your projects and need something similar.\nProducts:\nQuantity or area:\nSite location:";
 
 export const Route = createFileRoute("/projects/")({
-  head: () => seo(PATH, TITLE, DESCRIPTION, heroAsset.url),
+  head: () => seo(PATH, TITLE, DESCRIPTION, heroAsset),
   component: ProjectsIndex,
 });
 
@@ -28,7 +28,7 @@ function ProjectsIndex() {
         eyebrow="Projects"
         title="Projects we've supplied"
         lead="Driveways, estate paving, walkways, slabs and fencing in Nakuru County and the Rift Valley. Quantities are published only where the client has confirmed them."
-        image={heroAsset.url}
+        image={heroAsset}
         imageAlt="Cabro driveway supplied by Midrift at a family home in Nakuru County"
       >
         <WaLink zone="projects-hero" message={WA_MESSAGE} label="Get a price for similar work" />

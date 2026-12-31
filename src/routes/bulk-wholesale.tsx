@@ -5,9 +5,9 @@ import { site, whatsappLink } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
-import logisticsImgAsset from "@/assets/project-IMG-20260828-WA0001.jpg.asset.json";
+import logisticsImgAsset from "@/assets/photos/project-IMG-20260828-WA0001.jpg";
 
-const logisticsImg = logisticsImgAsset.url;
+const logisticsImg = logisticsImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/bulk-wholesale";

@@ -1,15 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero, Section, SectionHead } from "@/components/site/primitives";
 import { AgencyLink, AGENCY_NAME } from "@/components/site/AgencyCredit";
-import manufacturingAsset from "@/assets/tbeam-1.jpg.asset.json";
-import logisticsAsset from "@/assets/project-IMG-20260828-WA0001.jpg.asset.json";
-import yardAsset from "@/assets/road-kerbs.jpg.asset.json";
+import manufacturingAsset from "@/assets/photos/tbeam-1.jpg";
+import logisticsAsset from "@/assets/photos/project-IMG-20260828-WA0001.jpg";
+import yardAsset from "@/assets/photos/road-kerbs.jpg";
 
-const yard = yardAsset.url;
+const yard = yardAsset;
 
-const logistics = logisticsAsset.url;
+const logistics = logisticsAsset;
 
-const manufacturing = manufacturingAsset.url;
+const manufacturing = manufacturingAsset;
 
 const CASE_URL = "https://midriftconcreteworks.com/resources/midrift-digital-transformation";
 

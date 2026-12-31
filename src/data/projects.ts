@@ -1,11 +1,11 @@
-import a0 from "@/assets/project-IMG-20260828-WA0000.jpg.asset.json";
-import a1 from "@/assets/project-IMG-20260828-WA0001.jpg.asset.json";
-import a2 from "@/assets/project-IMG-20260828-WA0002.jpg.asset.json";
-import a3 from "@/assets/project-IMG-20260828-WA0003.jpg.asset.json";
-import a4 from "@/assets/project-IMG-20260828-WA0004.jpg.asset.json";
-import a5 from "@/assets/project-IMG-20260828-WA0005.jpg.asset.json";
-import a6 from "@/assets/project-IMG-20260828-WA0006.jpg.asset.json";
-import a7 from "@/assets/project-IMG-20260828-WA0007.jpg.asset.json";
+import a0 from "@/assets/photos/project-IMG-20260828-WA0000.jpg";
+import a1 from "@/assets/photos/project-IMG-20260828-WA0001.jpg";
+import a2 from "@/assets/photos/project-IMG-20260828-WA0002.jpg";
+import a3 from "@/assets/photos/project-IMG-20260828-WA0003.jpg";
+import a4 from "@/assets/photos/project-IMG-20260828-WA0004.jpg";
+import a5 from "@/assets/photos/project-IMG-20260828-WA0005.jpg";
+import a6 from "@/assets/photos/project-IMG-20260828-WA0006.jpg";
+import a7 from "@/assets/photos/project-IMG-20260828-WA0007.jpg";
 
 export type Project = {
   slug: string;
@@ -35,8 +35,8 @@ export const projects: Project[] = [
       "Charcoal-toned wave (fan) interlocking cabro laid across the driveway and compound of a completed family home, finished against precast dwarf kerbs and a paved entrance step run. The darker blocks were selected to hide tyre marking on the vehicle route while the lighter cabro defines the walkway and parking edge.",
     metaDescription:
       "Wave interlocking cabro and dwarf kerbs supplied for a family home's driveway and compound in Nakuru County. See photos and products used.",
-    image: a3.url,
-    gallery: [a3.url, a7.url, a4.url],
+    image: a3,
+    gallery: [a3, a7, a4],
     productsSupplied: [
       { label: "Wave / fan interlocking cabro", category: "cabro" },
       { label: "Dwarf kerbs and edge restraints", category: "road-concrete" },
@@ -54,8 +54,8 @@ export const projects: Project[] = [
       "Cabro offloaded straight from the delivery truck to the laying gang, with two-tone wave pavers set out as the bed advances. Deliveries were phased to the crew's laying rate so blocks, kerbs and screed sand were on site without clogging the working area.",
     metaDescription:
       "Two-tone wave cabro and kerbs delivered to an estate in Nakuru County in phased truck loads matched to the laying crew's rate.",
-    image: a1.url,
-    gallery: [a1.url, a4.url],
+    image: a1,
+    gallery: [a1, a4],
     productsSupplied: [
       { label: "Wave interlocking cabro (two tones)", category: "cabro" },
       { label: "Kerbs", category: "road-concrete" },
@@ -73,8 +73,8 @@ export const projects: Project[] = [
       "Rectangular pavers laid in a 45° herringbone bond along a busy trading-centre road, bounded by cast edge beams. Herringbone was specified because it locks under foot and light vehicle loading far better than stretcher bond on a long linear walkway.",
     metaDescription:
       "Rectangular pavers in herringbone bond with edge kerbs for a roadside pedestrian walkway in the Rift Valley region.",
-    image: a5.url,
-    gallery: [a5.url],
+    image: a5,
+    gallery: [a5],
     productsSupplied: [
       { label: "Rectangular paving blocks", category: "cabro" },
       { label: "Edge kerbs", category: "road-concrete" },
@@ -92,8 +92,8 @@ export const projects: Project[] = [
       "Hexagonal precast pavers laid tight across a service courtyard. The six-sided unit interlocks on every face, which keeps the surface stable under turning wheel loads and makes small repairs simple — single units lift and reset without disturbing the field.",
     metaDescription:
       "Hexagonal pavers laid across a service courtyard in Nakuru County, stable under turning wheels and easy to repair unit by unit.",
-    image: a2.url,
-    gallery: [a2.url],
+    image: a2,
+    gallery: [a2],
     productsSupplied: [{ label: "Hexagonal paving blocks", category: "cabro" }],
     completion: "Completed",
   },
@@ -108,8 +108,8 @@ export const projects: Project[] = [
       "Precast T-beams set at design centres with filler blocks infilled between them to form a suspended slab over a lined underground tank. The system removes most of the formwork and props a conventional in-situ slab needs, so the deck is loaded out and topped within a day of the beams arriving.",
     metaDescription:
       "Precast T-beams and filler blocks forming a suspended slab over an underground tank in Nakuru County, with little formwork.",
-    image: a6.url,
-    gallery: [a6.url],
+    image: a6,
+    gallery: [a6],
     productsSupplied: [
       { label: "Precast T-beams", category: "t-beam" },
       { label: "Filler blocks", category: "concrete-blocks" },
@@ -127,8 +127,8 @@ export const projects: Project[] = [
       "Precast concrete fence posts, corner posts and angled struts supplied for the security fence around a solar-powered borehole, pump house and elevated tank base. Concrete posts were chosen over timber for termite and fire resistance on an exposed rural site with no maintenance crew nearby.",
     metaDescription:
       "Precast concrete fence posts and struts for a solar borehole site in the Rift Valley, chosen over timber for termite and fire resistance.",
-    image: a0.url,
-    gallery: [a0.url],
+    image: a0,
+    gallery: [a0],
     productsSupplied: [
       { label: "Concrete fence posts and struts", category: "custom-precast" },
       { label: "Concrete blocks", category: "concrete-blocks" },

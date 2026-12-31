@@ -6,9 +6,9 @@ import { site, whatsappLink } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section } from "@/components/site/primitives";
-import manufacturingImgAsset from "@/assets/project-IMG-20260828-WA0005.jpg.asset.json";
+import manufacturingImgAsset from "@/assets/photos/project-IMG-20260828-WA0005.jpg";
 
-const manufacturingImg = manufacturingImgAsset.url;
+const manufacturingImg = manufacturingImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/solutions";

@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import kenhaMarkers from "@/assets/kenha-markers.jpg.asset.json";
+import kenhaMarkers from "@/assets/photos/kenha-markers.jpg";
 import { cn } from "@/lib/utils";
 import { Eyebrow, Heading, Wrap, arrowLink, sectionY } from "./shared";
 
@@ -32,7 +32,7 @@ export function WhatWeDo({ className }: { className?: string }) {
         <div id="quality" className="mt-14 grid scroll-mt-32 items-center gap-8 lg:mt-20 lg:grid-cols-2 lg:gap-14">
           <figure className="overflow-hidden rounded-2xl bg-concrete">
             <img
-              src={kenhaMarkers.url}
+              src={kenhaMarkers}
               alt="Road reserve boundary markers cast at the Midrift yard in Nakuru"
               loading="lazy"
               decoding="async"

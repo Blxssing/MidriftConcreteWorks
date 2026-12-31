@@ -4,9 +4,9 @@ import { FileText, MessageCircle, Phone } from "lucide-react";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { site, whatsappLink } from "@/data/site";
-import manufacturingImgAsset from "@/assets/project-IMG-20260828-WA0006.jpg.asset.json";
+import manufacturingImgAsset from "@/assets/photos/project-IMG-20260828-WA0006.jpg";
 
-const manufacturingImg = manufacturingImgAsset.url;
+const manufacturingImg = manufacturingImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "Ready-Mix Concrete in Nakuru: C15 to C35 | Midrift";

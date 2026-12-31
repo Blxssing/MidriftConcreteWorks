@@ -6,12 +6,12 @@ import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { engineer, whatsappTo } from "@/components/products/links";
-import manufacturingImgAsset from "@/assets/culvert-600.jpg.asset.json";
-import blocksImgAsset from "@/assets/kenha-markers.jpg.asset.json";
+import manufacturingImgAsset from "@/assets/photos/culvert-600.jpg";
+import blocksImgAsset from "@/assets/photos/kenha-markers.jpg";
 
-const manufacturingImg = manufacturingImgAsset.url;
+const manufacturingImg = manufacturingImgAsset;
 
-const blocksImg = blocksImgAsset.url;
+const blocksImg = blocksImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/quality";

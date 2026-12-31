@@ -5,9 +5,9 @@ import { ProductFinder } from "@/components/site/ProductFinder";
 import { ProductsHero } from "@/components/products/ProductsHero";
 import { OrCall, WhatsAppPriceLink, WrittenQuoteButton } from "@/components/products/ProductCtas";
 import { WhatsAppPriceBanner } from "@/components/products/WhatsAppPriceBanner";
-import cabroImgAsset from "@/assets/cabro-arrow.jpg.asset.json";
+import cabroImgAsset from "@/assets/photos/cabro-arrow.jpg";
 
-const cabroImg = cabroImgAsset.url;
+const cabroImg = cabroImgAsset;
 
 type ProductSearch = { q?: string; family?: string; use?: string };
 

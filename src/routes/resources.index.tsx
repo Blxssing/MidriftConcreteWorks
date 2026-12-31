@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CTABand, PageHero, Section, SectionHead } from "@/components/site/primitives";
-import manufacturingAsset from "@/assets/tbeam-1.jpg.asset.json";
+import manufacturingAsset from "@/assets/photos/tbeam-1.jpg";
 
-const manufacturing = manufacturingAsset.url;
+const manufacturing = manufacturingAsset;
 
 export const Route = createFileRoute("/resources/")({
   head: () => ({

@@ -1,58 +1,58 @@
-import cabroVenus from "@/assets/cabro-venus.jpg.asset.json";
+import cabroVenus from "@/assets/photos/cabro-venus.jpg";
 import cabroHero from "@/assets/cabro-hero.jpg.asset.json";
-import cabroDubro from "@/assets/cabro-dubro.jpg.asset.json";
-import cabroArrow from "@/assets/cabro-arrow.jpg.asset.json";
-import cabroThara from "@/assets/cabro-thara.jpg.asset.json";
-import cabroUni from "@/assets/cabro-uni.jpg.asset.json";
-import cabroMeera from "@/assets/cabro-meera-heera.jpg.asset.json";
-import cabroNormal from "@/assets/cabro-normal.jpg.asset.json";
-import cabroCustom from "@/assets/cabro-custom.jpg.asset.json";
+import cabroDubro from "@/assets/photos/cabro-dubro.jpg";
+import cabroArrow from "@/assets/photos/cabro-arrow.jpg";
+import cabroThara from "@/assets/photos/cabro-thara.jpg";
+import cabroUni from "@/assets/photos/cabro-uni.jpg";
+import cabroMeera from "@/assets/photos/cabro-meera-heera.jpg";
+import cabroNormal from "@/assets/photos/cabro-normal.jpg";
+import cabroCustom from "@/assets/photos/cabro-custom.jpg";
 import ballostad15 from "@/assets/balustrade-1-5ft.jpg.asset.json";
 import ballostad2 from "@/assets/balustrade-2ft.jpg.asset.json";
-import ballostad3 from "@/assets/balustrade-3ft.jpg.asset.json";
+import ballostad3 from "@/assets/photos/balustrade-3ft.jpg";
 import blocksSlot1 from "@/assets/blocks-slot-1.jpg.asset.json";
-import blocksSlot2 from "@/assets/blocks-slot-2.jpg.asset.json";
-import culvert600 from "@/assets/culvert-600.jpg.asset.json";
-import culvert900 from "@/assets/culvert-900.jpg.asset.json";
-import culvert300 from "@/assets/culvert-300.jpg.asset.json";
-import tbeam1 from "@/assets/tbeam-1.jpg.asset.json";
-import tbeam2 from "@/assets/tbeam-2.jpg.asset.json";
-import tbeam3 from "@/assets/tbeam-3.jpg.asset.json";
-import tbeam4 from "@/assets/tbeam-4.jpg.asset.json";
+import blocksSlot2 from "@/assets/photos/blocks-slot-2.jpg";
+import culvert600 from "@/assets/photos/culvert-600.jpg";
+import culvert900 from "@/assets/photos/culvert-900.jpg";
+import culvert300 from "@/assets/photos/culvert-300.jpg";
+import tbeam1 from "@/assets/photos/tbeam-1.jpg";
+import tbeam2 from "@/assets/photos/tbeam-2.jpg";
+import tbeam3 from "@/assets/photos/tbeam-3.jpg";
+import tbeam4 from "@/assets/photos/tbeam-4.jpg";
 import slab1 from "@/assets/slab-1.jpg.asset.json";
-import slab2 from "@/assets/slab-2.jpg.asset.json";
+import slab2 from "@/assets/photos/slab-2.jpg";
 import slab3 from "@/assets/slab-3.jpg.asset.json";
 import fillerBlocksImg from "@/assets/filler-blocks.jpg.asset.json";
 import interlockingBlocksImg from "@/assets/interlocking-blocks.jpg.asset.json";
-import doubleSinkImg from "@/assets/double-sink.jpg.asset.json";
-import roadKerbsImg from "@/assets/road-kerbs.jpg.asset.json";
-import kenhaMarkersImg from "@/assets/kenha-markers.jpg.asset.json";
+import doubleSinkImg from "@/assets/photos/double-sink.jpg";
+import roadKerbsImg from "@/assets/photos/road-kerbs.jpg";
+import kenhaMarkersImg from "@/assets/photos/kenha-markers.jpg";
 import concreteTilesImg from "@/assets/concrete-tiles.jpg.asset.json";
 import concretePostsImg from "@/assets/concrete-posts.jpg.asset.json";
 import up1 from "@/assets/up-1.jpg.asset.json";
 import up2 from "@/assets/up-2.jpg.asset.json";
 import up3 from "@/assets/up-3.jpg.asset.json";
 import up4 from "@/assets/up-4.jpg.asset.json";
-import up5 from "@/assets/up-5.jpg.asset.json";
-import up6 from "@/assets/up-6.jpg.asset.json";
+import up5 from "@/assets/photos/up-5.jpg";
+import up6 from "@/assets/photos/up-6.jpg";
 import up7 from "@/assets/up-7.jpg.asset.json";
 import up8 from "@/assets/up-8.jpg.asset.json";
 import imgSpreader from "@/assets/spreader.jpg.asset.json";
 import imgHollow from "@/assets/hollow.jpg.asset.json";
 import imgHollowPot from "@/assets/hollowpot.jpg.asset.json";
 import imgSolid from "@/assets/solid.jpg.asset.json";
-import imgKplc from "@/assets/kplc.jpg.asset.json";
-import imgLouvers from "@/assets/louvers.jpg.asset.json";
-import imgCustomVent from "@/assets/customvent.jpg.asset.json";
+import imgKplc from "@/assets/photos/kplc.jpg";
+import imgLouvers from "@/assets/photos/louvers.jpg";
+import imgCustomVent from "@/assets/photos/customvent.jpg";
 import imgSmoothVent from "@/assets/smoothvent.jpg.asset.json";
 import imgGrillVent from "@/assets/grillvent.jpg.asset.json";
-import imgNettedVent from "@/assets/netted-vent.jpg.asset.json";
-import imgVent1 from "@/assets/vent-1.jpg.asset.json";
+import imgNettedVent from "@/assets/photos/netted-vent.jpg";
+import imgVent1 from "@/assets/photos/vent-1.jpg";
 import imgVent2 from "@/assets/vent-2.jpg.asset.json";
 import imgRoadCulvert from "@/assets/road-culvert.jpg.asset.json";
-import imgShallowDrain from "@/assets/shallow-drain.jpg.asset.json";
+import imgShallowDrain from "@/assets/photos/shallow-drain.jpg";
 import imgWaffles from "@/assets/waffles.jpg.asset.json";
-import imgWallCoping from "@/assets/wall-coping.jpg.asset.json";
+import imgWallCoping from "@/assets/photos/wall-coping.jpg";
 import imgWindowSills from "@/assets/window-sills.jpg.asset.json";
 import imgPillarCoping from "@/assets/pillar-coping.jpg.asset.json";
 import imgDoubleSinks from "@/assets/double-sinks.jpg.asset.json";
@@ -182,14 +182,24 @@ const p = (
   faqs: productFaqs(name, applications, variants, sizes),
 });
 
-const paver = (slug: string, name: string, summary: string, description: string, image?: string) => {
+/** Used when a paver's own copy doesn't name where it is laid. */
+const PAVER_USES = ["Driveways", "Parking yards", "Estate roads", "Walkways"];
+
+const paver = (
+  slug: string,
+  name: string,
+  summary: string,
+  description: string,
+  image?: string,
+  applications: string[] = PAVER_USES,
+) => {
   const base = p(
     "cabro",
     slug,
     name,
     summary,
     description,
-    ["Driveways", "Parking yards", "Estate roads", "Walkways"],
+    applications,
     ["Standard grey", "Coloured"],
     ["Multiple thicknesses available"],
     paveSpecs,
@@ -228,10 +238,10 @@ const rawCategories: Category[] = [
     intro: "Precast T-beams for suspended slabs and floor systems.",
     description:
       "Midrift manufactures precast T-beams used in suspended floor and roof systems. Beams are produced under controlled casting and curing so sections stay straight, consistent and ready for fast installation on site.",
-    image: tbeam1.url,
+    image: tbeam1,
     photoSlots: photoSlots("T-Beam", 4).map((s, i) => ({
       ...s,
-      image: [tbeam1.url, tbeam2.url, tbeam3.url, tbeam4.url][i] as string,
+      image: [tbeam1, tbeam2, tbeam3, tbeam4][i] as string,
       note: "Precast T-beams from the Midrift yard.",
     })),
     products: [],
@@ -246,24 +256,24 @@ const rawCategories: Category[] = [
     image: cabroHero.url,
     photoSlots: photoSlots("Cabro").map((s, i) => ({
       ...s,
-      image: [cabroArrow.url, cabroUni.url][i] as string,
+      image: [cabroArrow, cabroUni][i] as string,
       note: "Cabro laid by Midrift on site.",
     })),
     products: [
-      paver("cabro-meera-heera", "Meera & Heera Pavers", "Popular decorative interlock profiles for driveways and estates.", "Meera and Heera profiles combine a strong mechanical interlock with a decorative surface pattern, suited to driveways, estate roads and commercial frontages.", cabroMeera.url),
-      paver("arrow-paver", "Arrow Pavers", "Directional arrow profile with tight lateral interlock.", "The arrow profile locks firmly in both directions, making it a dependable choice for areas carrying constant vehicle movement.", up5.url),
-      paver("smooth-cabro-coloured", "Smooth Coloured Pavers", "Smooth-faced coloured units for a refined finished surface.", "Smooth coloured cabro gives a clean, even face for premium driveways, courtyards and commercial entrances.", up6.url),
-      paver("dubro-cabro", "Dubro Pavers", "Robust profile for yards and access roads.", "Dubro pavers are produced for load distribution and dimensional consistency across large paved fields.", cabroDubro.url),
-      paver("venus-cabro", "Venus Pavers", "Distinct decorative profile for landscaped and public areas.", "Venus pavers carry a recognisable face pattern while retaining full interlocking performance.", cabroVenus.url),
-      paver("thara-cabro", "Thara Pavers", "Patterned interlock for estates and walkways.", "Thara pavers suit estate roads, walkways and landscaped areas where pattern and durability both matter.", cabroThara.url),
-      paver("cabro-spreader", "Cabro Spreader", "Feature paver for architectural and premium landscaping.", "Cabro Spreader pavers are used where the paved surface forms part of the architectural finish.", imgSpreader.url),
-      paver("hexagon-cabro", "Hexagon Pavers", "Six-sided units for stable, uniform paved fields.", "The hexagonal geometry spreads load evenly and produces a clean repeating rhythm across large areas.", up4.url),
-      paver("flower-cabro", "Flower Pavers", "Decorative floral pattern for landscaped surfaces.", "Flower pavers are used for feature paving, courtyards and garden paths where appearance leads the specification.", up8.url),
-      paver("uni-large", "Large Uni Pavers", "Large-format uni profile for fast laying over wide areas.", "Large Uni pavers cover ground quickly while maintaining reliable interlock for vehicle traffic.", cabroUni.url),
-      paver("uni-small", "Small Uni Pavers", "Compact uni profile for detailed and pedestrian areas.", "Small Uni pavers allow tighter curves, borders and detail work in pedestrian and landscaped spaces.", up7.url),
+      paver("cabro-meera-heera", "Meera & Heera Pavers", "Popular decorative interlock profiles for driveways and estates.", "Meera and Heera profiles combine a strong mechanical interlock with a decorative surface pattern, suited to driveways, estate roads and commercial frontages.", cabroMeera, ["Driveways", "Estate roads", "Commercial frontages"]),
+      paver("arrow-paver", "Arrow Pavers", "Directional arrow profile with tight lateral interlock.", "The arrow profile locks firmly in both directions, making it a dependable choice for areas carrying constant vehicle movement.", up5, ["Driveways", "Parking yards", "Areas with constant vehicle movement"]),
+      paver("smooth-cabro-coloured", "Smooth Coloured Pavers", "Smooth-faced coloured units for a refined finished surface.", "Smooth coloured cabro gives a clean, even face for premium driveways, courtyards and commercial entrances.", up6, ["Premium driveways", "Courtyards", "Commercial entrances"]),
+      paver("dubro-cabro", "Dubro Pavers", "Robust profile for yards and access roads.", "Dubro pavers are produced for load distribution and dimensional consistency across large paved fields.", cabroDubro, ["Yards", "Access roads", "Large paved areas"]),
+      paver("venus-cabro", "Venus Pavers", "Distinct decorative profile for landscaped and public areas.", "Venus pavers carry a recognisable face pattern while retaining full interlocking performance.", cabroVenus, ["Landscaped areas", "Public areas", "Walkways"]),
+      paver("thara-cabro", "Thara Pavers", "Patterned interlock for estates and walkways.", "Thara pavers suit estate roads, walkways and landscaped areas where pattern and durability both matter.", cabroThara, ["Estate roads", "Walkways", "Landscaped areas"]),
+      paver("cabro-spreader", "Cabro Spreader", "Feature paver for architectural and premium landscaping.", "Cabro Spreader pavers are used where the paved surface forms part of the architectural finish.", imgSpreader.url, ["Architectural paving", "Premium landscaping"]),
+      paver("hexagon-cabro", "Hexagon Pavers", "Six-sided units for stable, uniform paved fields.", "The hexagonal geometry spreads load evenly and produces a clean repeating rhythm across large areas.", up4.url, ["Large paved areas", "Driveways", "Parking yards"]),
+      paver("flower-cabro", "Flower Pavers", "Decorative floral pattern for landscaped surfaces.", "Flower pavers are used for feature paving, courtyards and garden paths where appearance leads the specification.", up8.url, ["Feature paving", "Courtyards", "Garden paths"]),
+      paver("uni-large", "Large Uni Pavers", "Large-format uni profile for fast laying over wide areas.", "Large Uni pavers cover ground quickly while maintaining reliable interlock for vehicle traffic.", cabroUni, ["Wide areas", "Parking yards", "Vehicle traffic"]),
+      paver("uni-small", "Small Uni Pavers", "Compact uni profile for detailed and pedestrian areas.", "Small Uni pavers allow tighter curves, borders and detail work in pedestrian and landscaped spaces.", up7.url, ["Pedestrian areas", "Curves and borders", "Landscaped spaces"]),
       paver("quad-cabro", "Quad Pavers", "Four-part modular profile for varied laying patterns.", "Quad pavers let you set out multiple laying patterns from a single unit type.", up3.url),
-      paver("normal-cabro-blocks", "Standard Interlocking Pavers", "The standard workhorse paver for everyday paving works.", "Our standard interlocking paver is the general-purpose unit for driveways, yards and estate roads.", cabroNormal.url),
-      paver("custom-paving-designs", "Custom Paving Designs", "Bespoke shapes, colours and moulds for specific projects.", "Where a project requires a paving unit that is not in our standard range, we develop the mould and run production to the agreed specification.", cabroCustom.url),
+      paver("normal-cabro-blocks", "Standard Interlocking Pavers", "The standard workhorse paver for everyday paving works.", "Our standard interlocking paver is the general-purpose unit for driveways, yards and estate roads.", cabroNormal, ["Driveways", "Yards", "Estate roads"]),
+      paver("custom-paving-designs", "Custom Paving Designs", "Bespoke shapes, colours and moulds for specific projects.", "Where a project requires a paving unit that is not in our standard range, we develop the mould and run production to the agreed specification.", cabroCustom),
     ],
   },
   {
@@ -276,7 +286,7 @@ const rawCategories: Category[] = [
     image: blocksSlot1.url,
     photoSlots: photoSlots("Concrete Blocks").map((sl, i) => ({
       ...sl,
-      image: [blocksSlot1.url, blocksSlot2.url][i] as string,
+      image: [blocksSlot1.url, blocksSlot2][i] as string,
       note: "Precast concrete units.",
     })),
     products: [
@@ -285,12 +295,12 @@ const rawCategories: Category[] = [
       block("solid-blocks", "Solid Concrete Blocks", "Dense units where mass, strength and acoustics matter.", "Solid blocks provide higher mass for load-bearing walls, retaining structures and acoustic separation.", ["Load-bearing walls", "Retaining structures", "Boundary walls"], imgSolid.url),
       block("ballostad-1-5ft", "Concrete Balustrade – 1.5 ft", "Precast balustrade units at 1.5 ft height.", "Precast balustrade units are cast for balcony, terrace and staircase edging at a 1.5 ft height.", ["Balconies", "Terraces", "Staircases"], ballostad15.url),
       block("ballostad-2ft", "Concrete Balustrade – 2 ft", "Precast balustrade units at 2 ft height.", "A 2 ft balustrade height for terraces, walkways and perimeter edging.", ["Terraces", "Walkways", "Perimeter edging"], ballostad2.url),
-      block("ballostad-3ft", "Concrete Balustrade – 3 ft", "Precast balustrade units at 3 ft height.", "A taller 3 ft balustrade for elevated terraces, roof edges and boundary features.", ["Roof edges", "Elevated terraces", "Boundary features"], ballostad3.url),
+      block("ballostad-3ft", "Concrete Balustrade – 3 ft", "Precast balustrade units at 3 ft height.", "A taller 3 ft balustrade for elevated terraces, roof edges and boundary features.", ["Roof edges", "Elevated terraces", "Boundary features"], ballostad3),
       block("concrete-posts", "Precast Concrete Posts", "Durable posts for fencing and perimeter works.", "Concrete posts provide a long-life alternative to timber for fence lines, perimeter security and agricultural use.", ["Fence lines", "Perimeter security", "Farms & estates"], concretePostsImg.url),
       block("concrete-tiles", "Concrete Tiles", "Cast tiles for floors, terraces and external areas.", "Concrete tiles give a hard-wearing finished surface for terraces, corridors and external circulation areas.", ["Terraces", "Corridors", "External floors"], concreteTilesImg.url),
       block("filler-blocks", "Filler Blocks", "Lightweight infill for slab and rib systems.", "Filler blocks occupy the void between slab ribs, reducing dead load and concrete consumption.", ["Suspended slabs", "Rib-and-block floors"], fillerBlocksImg.url),
       block("interlocking-blocks", "Interlocking Concrete Blocks", "Dry-stack walling units for faster construction.", "Interlocking blocks key into each other, reducing mortar use and speeding up walling.", ["Walling", "Boundary walls", "Fast-build projects"], interlockingBlocksImg.url),
-      block("kplc-hatari", "KPLC Hatari Slabs", "Precast units supplied for utility installations.", "Produced to the sizes required for utility and power installation works.", ["Utility works", "Power installations", "Infrastructure sites"], imgKplc.url),
+      block("kplc-hatari", "KPLC Hatari Slabs", "Precast units supplied for utility installations.", "Produced to the sizes required for utility and power installation works.", ["Utility works", "Power installations", "Infrastructure sites"], imgKplc),
     ],
   },
   {
@@ -303,7 +313,7 @@ const rawCategories: Category[] = [
     image: slab1.url,
     photoSlots: photoSlots("Paving Slabs", 3).map((sl, i) => ({
       ...sl,
-      image: [slab1.url, slab2.url, slab3.url][i] as string,
+      image: [slab1.url, slab2, slab3.url][i] as string,
       note: "Paving slabs laid by Midrift.",
     })),
     products: [],
@@ -315,18 +325,18 @@ const rawCategories: Category[] = [
     intro: "Airflow, light and privacy in a single architectural masonry unit.",
     description:
       "Ventilation blocks deliver passive airflow and daylight while maintaining privacy and security. Midrift produces a range of patterns and can develop custom moulds for architectural projects.",
-    image: imgVent1.url,
+    image: imgVent1,
     photoSlots: photoSlots("Ventilation Blocks", 2).map((sl, i) => ({
       ...sl,
-      image: [imgVent1.url, imgVent2.url][i] as string,
+      image: [imgVent1, imgVent2.url][i] as string,
       note: "Ventilation block screens installed on site.",
     })),
     products: [
       withImages(p("ventilation-blocks", "smooth-ventilation", "Smooth Ventilation Blocks", "Clean-faced vent units for tidy exposed screens.", "A smooth face finish for screens that stay exposed in the finished building.", ["Facade screens", "Stairwells", "Boundary walls"], ["Standard grey", "Painted"], ["Multiple sizes"], blockSpecs), [{ url: imgSmoothVent.url }]),
       withImages(p("ventilation-blocks", "grill-ventilation", "Grill Ventilation Blocks", "Grill-pattern apertures for strong airflow.", "The grill pattern maximises open area for service yards, car parks and drying areas.", ["Car park ventilation", "Service yards", "Drying areas"], ["Standard grey", "Painted"], ["Multiple sizes"], blockSpecs), [{ url: imgGrillVent.url }]),
-      withImages(p("ventilation-blocks", "netted-ventilation", "Netted Ventilation Blocks", "Fine mesh-style aperture for privacy with airflow.", "A finer aperture that keeps privacy high while still moving air through the wall.", ["Residential", "Hotels & resorts", "Interior screens"], ["Standard grey", "Painted", "Coloured"], ["Multiple sizes"], blockSpecs), [{ url: imgNettedVent.url, note: "Netted ventilation screen wall." }]),
-      withImages(p("ventilation-blocks", "louvers", "Concrete Louver Blocks", "Angled precast louvers for directed airflow and shading.", "Concrete louver blocks direct airflow and cut direct sun while screening the opening.", ["Facades", "Plant rooms", "Car parks"], ["Standard grey", "Painted"], ["Multiple sizes"], blockSpecs), [{ url: imgLouvers.url }]),
-      withImages(p("ventilation-blocks", "custom-ventilation-designs", "Custom Ventilation Blocks", "Architect-specified patterns produced from bespoke moulds.", "For architectural projects we develop custom vent block moulds so the screen becomes part of the building's identity.", ["Signature facades", "Public buildings", "Architectural screens"], ["Custom mould", "Custom finish"], ["To project specification"], blockSpecs), [{ url: imgCustomVent.url }]),
+      withImages(p("ventilation-blocks", "netted-ventilation", "Netted Ventilation Blocks", "Fine mesh-style aperture for privacy with airflow.", "A finer aperture that keeps privacy high while still moving air through the wall.", ["Residential", "Hotels & resorts", "Interior screens"], ["Standard grey", "Painted", "Coloured"], ["Multiple sizes"], blockSpecs), [{ url: imgNettedVent, note: "Netted ventilation screen wall." }]),
+      withImages(p("ventilation-blocks", "louvers", "Concrete Louver Blocks", "Angled precast louvers for directed airflow and shading.", "Concrete louver blocks direct airflow and cut direct sun while screening the opening.", ["Facades", "Plant rooms", "Car parks"], ["Standard grey", "Painted"], ["Multiple sizes"], blockSpecs), [{ url: imgLouvers }]),
+      withImages(p("ventilation-blocks", "custom-ventilation-designs", "Custom Ventilation Blocks", "Architect-specified patterns produced from bespoke moulds.", "For architectural projects we develop custom vent block moulds so the screen becomes part of the building's identity.", ["Signature facades", "Public buildings", "Architectural screens"], ["Custom mould", "Custom finish"], ["To project specification"], blockSpecs), [{ url: imgCustomVent }]),
     ],
   },
   {
@@ -336,32 +346,32 @@ const rawCategories: Category[] = [
     intro: "Culverts, drains and road markers for civil and highway works.",
     description:
       "Midrift supplies precast units for road construction and drainage — produced in volume and scheduled to match construction programmes.",
-    image: culvert600.url,
+    image: culvert600,
     photoSlots: photoSlots("Road Concrete Works").map((sl, i) => ({
       ...sl,
-      image: [culvert600.url, culvert900.url][i] as string,
+      image: [culvert600, culvert900][i] as string,
       note: "Precast culverts from the Midrift yard.",
     })),
     products: [
       {
         ...withImages(
-          p("road-concrete", "culverts", "Precast Culverts", "Cross-drainage units for access and civil works.", "Culvert units carry water beneath roads and accesses, supplied to the sizes required by the civil design. Standard diameters include 300mm, 600mm and 900mm.", ["Site drainage", "Access roads", "Water crossings"], ["300mm", "600mm", "900mm", "Box", "Circular"], ["300mm", "600mm", "900mm", "To project specification"], civilSpecs),
+          p("road-concrete", "culverts", "Precast Culverts", "300mm, 600mm and 900mm culverts for site drainage and access crossings.", "Culvert units carry water beneath site accesses and water crossings. Standard diameters are 300mm, 600mm and 900mm. For box culverts, or a crossing under a carriageway, see our road culverts.", ["Site drainage", "Access roads", "Water crossings"], ["300mm", "600mm", "900mm", "Circular"], ["300mm", "600mm", "900mm", "To project specification"], civilSpecs),
           [
-            { url: culvert600.url, note: "600mm culverts" },
-            { url: culvert900.url, note: "900mm culverts" },
-            { url: culvert300.url, note: "300mm culverts" },
+            { url: culvert600, note: "600mm culverts" },
+            { url: culvert900, note: "900mm culverts" },
+            { url: culvert300, note: "300mm culverts" },
           ],
         ),
         photoSlots: [
-          { label: "Precast Culverts — 600mm", note: "600mm culverts", image: culvert600.url, cta: { label: "Request a quote", message: "Hello Midrift, I would like a quote for 600mm culverts." } },
-          { label: "Precast Culverts — 900mm", note: "900mm culverts", image: culvert900.url, cta: { label: "Request a quote", message: "Hello Midrift, I would like a quote for 900mm culverts." } },
-          { label: "Precast Culverts — 300mm", note: "300mm culverts", image: culvert300.url, cta: { label: "Request a quote", message: "Hello Midrift, I would like a quote for 300mm culverts." } },
+          { label: "Precast Culverts — 600mm", note: "600mm culverts", image: culvert600, cta: { label: "Request a quote", message: "Hello Midrift, I would like a quote for 600mm culverts." } },
+          { label: "Precast Culverts — 900mm", note: "900mm culverts", image: culvert900, cta: { label: "Request a quote", message: "Hello Midrift, I would like a quote for 900mm culverts." } },
+          { label: "Precast Culverts — 300mm", note: "300mm culverts", image: culvert300, cta: { label: "Request a quote", message: "Hello Midrift, I would like a quote for 300mm culverts." } },
         ],
       },
-      withImages(p("road-concrete", "road-culverts", "Road Culverts", "Heavier culvert units for carriageway crossings.", "Road culverts are produced for the loading conditions found beneath carriageways and highway shoulders.", ["Highways", "Carriageway crossings", "Estate roads"], ["Box", "Circular", "Reinforced"], ["To project specification"], civilSpecs), [{ url: imgRoadCulvert.url, note: "Box culvert crossing beneath a road." }]),
-      withImages(p("road-concrete", "shallow-drain", "Precast Shallow Drains", "Shallow precast drains for controlled surface water flow.", "Shallow drains move surface water away from carriageways, yards and walkways quickly and predictably.", ["Roads", "Industrial yards", "Estates"], ["Open channel", "Covered channel"], ["Multiple sizes"], civilSpecs), [{ url: imgShallowDrain.url, note: "Shallow precast channel drain." }]),
-      withImages(p("road-concrete", "road-kerbs", "Precast Road Kerbs", "Precast kerbs for carriageway, parking and walkway edging.", "Road kerbs define carriageway, parking bay and walkway edges, containing the paved surface and directing surface water to drainage.", ["Carriageway edging", "Parking bays", "Walkways"], ["Standard", "Half-battered", "To authority specification"], ["Multiple sizes"], civilSpecs), [{ url: roadKerbsImg.url, note: "Precast road kerbs at the Midrift yard." }]),
-      withImages(p("road-concrete", "kenha-boundary-markers", "Road Reserve Boundary Markers", "Precast boundary markers for road reserve demarcation.", "Boundary markers demarcate road reserves and public works boundaries in line with authority requirements.", ["Road reserves", "Public works", "Highway boundaries"], ["Standard", "To authority specification"], ["To project specification"], civilSpecs), [{ url: kenhaMarkersImg.url, note: "KeNHA boundary markers cast at the Midrift yard." }]),
+      withImages(p("road-concrete", "road-culverts", "Road Culverts", "Box and reinforced culverts for crossings under a carriageway.", "Road culverts are produced for the loading conditions found beneath carriageways and highway shoulders, in box, circular and reinforced units made to the project specification. For standard 300mm, 600mm and 900mm sizes, see our precast culverts.", ["Highways", "Carriageway crossings", "Estate roads"], ["Box", "Circular", "Reinforced"], ["To project specification"], civilSpecs), [{ url: imgRoadCulvert.url, note: "Box culvert crossing beneath a road." }]),
+      withImages(p("road-concrete", "shallow-drain", "Precast Shallow Drains", "Shallow precast drains for controlled surface water flow.", "Shallow drains move surface water away from carriageways, yards and walkways quickly and predictably.", ["Roads", "Industrial yards", "Estates"], ["Open channel", "Covered channel"], ["Multiple sizes"], civilSpecs), [{ url: imgShallowDrain, note: "Shallow precast channel drain." }]),
+      withImages(p("road-concrete", "road-kerbs", "Precast Road Kerbs", "Precast kerbs for carriageway, parking and walkway edging.", "Road kerbs define carriageway, parking bay and walkway edges, containing the paved surface and directing surface water to drainage.", ["Carriageway edging", "Parking bays", "Walkways"], ["Standard", "Half-battered", "To authority specification"], ["Multiple sizes"], civilSpecs), [{ url: roadKerbsImg, note: "Precast road kerbs at the Midrift yard." }]),
+      withImages(p("road-concrete", "kenha-boundary-markers", "Road Reserve Boundary Markers", "Precast boundary markers for road reserve demarcation.", "Boundary markers demarcate road reserves and public works boundaries in line with authority requirements.", ["Road reserves", "Public works", "Highway boundaries"], ["Standard", "To authority specification"], ["To project specification"], civilSpecs), [{ url: kenhaMarkersImg, note: "KeNHA boundary markers cast at the Midrift yard." }]),
     ],
   },
   {
@@ -371,16 +381,16 @@ const rawCategories: Category[] = [
     intro: "Precast building components for finishing and structural works.",
     description:
       "Precast components that finish and support buildings — waffle units, sinks, copings and sills — produced to consistent dimension for straightforward installation.",
-    image: doubleSinkImg.url,
+    image: doubleSinkImg,
     photoSlots: photoSlots("Building and Infrastructure").map((sl, i) => ({
       ...sl,
-      image: [doubleSinkImg.url, roadKerbsImg.url][i] as string,
+      image: [doubleSinkImg, roadKerbsImg][i] as string,
       note: "Precast building components.",
     })),
     products: [
       withImages(p("building-infrastructure", "waffles", "Waffle Slab Units", "Waffle units for ribbed slab construction.", "Waffle moulding units form ribbed slabs that reduce concrete volume while keeping structural depth.", ["Suspended slabs", "Commercial floors", "Institutional buildings"], ["Standard", "To engineer's specification"], ["To project specification"], civilSpecs), [{ url: imgWaffles.url, note: "Waffle ribbed slab soffit." }]),
-      withImages(p("building-infrastructure", "double-sink", "Precast Double Sink", "Precast double sink units for utility areas.", "Cast double sinks for kitchens, laundries, institutions and service areas where durability is essential.", ["Institutions", "Laundries", "Service areas"], ["Standard"], ["Multiple sizes"], civilSpecs), [{ url: doubleSinkImg.url, note: "Precast double sink units." }, { url: imgDoubleSinks.url, note: "Double sink unit ready for delivery." }]),
-      withImages(p("building-infrastructure", "wall-coping", "Wall Coping", "Capping units that protect wall tops from water.", "Wall coping sheds water off the top of boundary and parapet walls, extending the life of the masonry below.", ["Boundary walls", "Parapets", "Perimeter walls"], ["Standard", "Coloured"], ["Multiple sizes"], civilSpecs), [{ url: imgWallCoping.url, note: "Precast wall coping units." }]),
+      withImages(p("building-infrastructure", "double-sink", "Precast Double Sink", "Precast double sink units for utility areas.", "Cast double sinks for kitchens, laundries, institutions and service areas where durability is essential.", ["Institutions", "Laundries", "Service areas"], ["Standard"], ["Multiple sizes"], civilSpecs), [{ url: doubleSinkImg, note: "Precast double sink units." }, { url: imgDoubleSinks.url, note: "Double sink unit ready for delivery." }]),
+      withImages(p("building-infrastructure", "wall-coping", "Wall Coping", "Capping units that protect wall tops from water.", "Wall coping sheds water off the top of boundary and parapet walls, extending the life of the masonry below.", ["Boundary walls", "Parapets", "Perimeter walls"], ["Standard", "Coloured"], ["Multiple sizes"], civilSpecs), [{ url: imgWallCoping, note: "Precast wall coping units." }]),
       withImages(p("building-infrastructure", "window-seals", "Precast Window Sills", "Precast sills that throw water clear of the wall face.", "Precast window sills give a clean finished sill line and direct rainwater away from the wall below the opening.", ["Residential", "Commercial buildings", "Institutions"], ["Standard", "Coloured"], ["Multiple sizes"], civilSpecs), [{ url: imgWindowSills.url, note: "Precast window sills." }]),
       withImages(p("building-infrastructure", "pillar-coping", "Pillar Coping", "Decorative and protective caps for gate and fence pillars.", "Pillar coping finishes gate and fence pillars while protecting the top surface from water ingress.", ["Gate pillars", "Fence pillars", "Estates"], ["Standard", "Decorative"], ["Multiple sizes"], civilSpecs), [{ url: imgPillarCoping.url, note: "Pillar coping cap on a gate pillar." }]),
     ],
@@ -484,7 +494,12 @@ const productSeoOverrides: Record<string, { title: string; description: string }
   culverts: {
     title: "Precast Culverts in Nakuru: 300, 600, 900mm | Midrift",
     description:
-      "Precast concrete culverts in 300mm, 600mm and 900mm, plus box and circular units, made in Nakuru. Written quotes and site delivery.",
+      "Precast concrete culverts in 300mm, 600mm and 900mm for site drainage and access crossings, made in Nakuru. Written quotes and site delivery.",
+  },
+  "road-culverts": {
+    title: "Box and Road Culverts in Nakuru | Midrift",
+    description:
+      "Box, circular and reinforced culverts for carriageway and estate road crossings, made to your specification in Nakuru. Get a written quote.",
   },
   "hollow-blocks": {
     title: "Hollow Concrete Blocks in Nakuru | Midrift",

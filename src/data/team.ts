@@ -1,11 +1,11 @@
-import directorPhoto from "@/assets/team-IMG-20260825-WA0011.jpg.asset.json";
-import managerPhoto from "@/assets/team-IMG-20260827-WA0001.jpg.asset.json";
-import accountantPhoto from "@/assets/team-IMG-20260827-WA0000.jpg.asset.json";
-import procurementPhoto from "@/assets/team-IMG-20260827-WA0005.jpg.asset.json";
-import hrPhoto from "@/assets/team-IMG-20260827-WA0003.jpg.asset.json";
-import marketingPhoto from "@/assets/team-IMG-20260827-WA0002.jpg.asset.json";
-import salesPhoto from "@/assets/team-sales-caleb.jpg.asset.json";
-import engineerPhoto from "@/assets/team-engineer-john.jpg.asset.json";
+import directorPhoto from "@/assets/photos/team-IMG-20260825-WA0011.jpg";
+import managerPhoto from "@/assets/photos/team-IMG-20260827-WA0001.jpg";
+import accountantPhoto from "@/assets/photos/team-IMG-20260827-WA0000.jpg";
+import procurementPhoto from "@/assets/photos/team-IMG-20260827-WA0005.jpg";
+import hrPhoto from "@/assets/photos/team-IMG-20260827-WA0003.jpg";
+import marketingPhoto from "@/assets/photos/team-IMG-20260827-WA0002.jpg";
+import salesPhoto from "@/assets/photos/team-sales-caleb.jpg";
+import engineerPhoto from "@/assets/photos/team-engineer-john.jpg";
 
 /**
  * Team directory. Roles are verified; names and photographs are added only when
@@ -46,7 +46,7 @@ export const team: TeamMember[] = [
     department: "leadership",
     order: 1,
     active: true,
-    photo: directorPhoto.url,
+    photo: directorPhoto,
     bio: "Provides strategic leadership and helps guide the overall direction, growth, governance, and performance of Midrift Concrete Works, keeping the company focused on quality, customer satisfaction, operational excellence, and sustainable growth.",
   },
   {
@@ -55,7 +55,7 @@ export const team: TeamMember[] = [
     department: "management",
     order: 2,
     active: true,
-    photo: hrPhoto.url,
+    photo: hrPhoto,
     bio: "Supports the people and organizational side of Midrift Concrete Works by helping coordinate recruitment, employee support, workplace communication, staff development, and human-resource processes.",
   },
   {
@@ -64,7 +64,7 @@ export const team: TeamMember[] = [
     department: "management",
     order: 3,
     active: true,
-    photo: managerPhoto.url,
+    photo: managerPhoto,
     bio: "Coordinates the company's day-to-day activities and works across the team to support efficient operations, effective communication, customer satisfaction, and the consistent execution of company objectives.",
   },
   {
@@ -73,7 +73,7 @@ export const team: TeamMember[] = [
     department: "management",
     order: 4,
     active: true,
-    photo: salesPhoto.url,
+    photo: salesPhoto,
     bio: "Leads the sales function at Midrift Concrete Works — guiding customers from first enquiry to delivery, preparing quotations, managing key accounts, and making sure every order is understood, priced clearly and followed through.",
   },
   {
@@ -82,7 +82,7 @@ export const team: TeamMember[] = [
     department: "core",
     order: 5,
     active: true,
-    photo: engineerPhoto.url,
+    photo: engineerPhoto,
     bio: "Provides technical and engineering support across production and site work — advising on product specifications, mix and structural requirements, installation guidance, and the technical standards our precast elements are produced to.",
   },
   {
@@ -91,7 +91,7 @@ export const team: TeamMember[] = [
     department: "core",
     order: 6,
     active: true,
-    photo: procurementPhoto.url,
+    photo: procurementPhoto,
     bio: "Coordinates the sourcing of materials, supplies, and other resources the yard needs, and monitors operational activities so that products and production processes meet the company's required standards and specifications.",
   },
   {
@@ -100,7 +100,7 @@ export const team: TeamMember[] = [
     department: "core",
     order: 7,
     active: true,
-    photo: accountantPhoto.url,
+    photo: accountantPhoto,
     bio: "Supports the company's financial operations through accounting, financial record management, reporting, invoicing, and financial administration.",
   },
   {
@@ -109,7 +109,7 @@ export const team: TeamMember[] = [
     department: "core",
     order: 8,
     active: true,
-    photo: marketingPhoto.url,
+    photo: marketingPhoto,
     bio: "Helps connect Midrift Concrete Works with customers through digital channels, brand communication, content, social media, website management, and online customer engagement.",
   },
 ];

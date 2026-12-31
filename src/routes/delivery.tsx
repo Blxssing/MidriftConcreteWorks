@@ -3,10 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MessageCircle, Music2, Phone } from "lucide-react";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { DeliveryMap, deliveryWhatsAppMessage } from "@/components/site/DeliveryMap";
-import logisticsImgAsset from "@/assets/project-IMG-20260828-WA0004.jpg.asset.json";
+import logisticsImgAsset from "@/assets/photos/project-IMG-20260828-WA0004.jpg";
 import { emailLink, site, whatsappLink } from "@/data/site";
 
-const logisticsImg = logisticsImgAsset.url;
+const logisticsImg = logisticsImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "Precast Concrete Delivery in Nakuru | Midrift";

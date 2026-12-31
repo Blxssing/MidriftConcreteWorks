@@ -6,9 +6,9 @@ import { salesTeam, site, whatsappLink } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
-import cabroImgAsset from "@/assets/cabro-venus.jpg.asset.json";
+import cabroImgAsset from "@/assets/photos/cabro-venus.jpg";
 
-const cabroImg = cabroImgAsset.url;
+const cabroImg = cabroImgAsset;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/catalogue";
