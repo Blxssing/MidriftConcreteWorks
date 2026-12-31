@@ -36,7 +36,7 @@ function Heading({ children }: { children: React.ReactNode }) {
 export function SiteFooter() {
   return (
     <footer className="bg-ink text-ink-foreground" data-surface="dark">
-      <div className="mx-auto max-w-[1280px] px-4 py-14 sm:px-6 sm:py-[72px] lg:px-8 lg:py-20">
+      <div className="mx-auto max-w-[80rem] px-4 py-14 sm:px-6 sm:py-[72px] lg:px-8 lg:py-20">
         <div className="flex flex-col gap-4 border-b border-hairline-invert pb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <Link to="/" aria-label="Midrift Concrete Works, home" className="inline-block">

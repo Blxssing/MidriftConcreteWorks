@@ -80,7 +80,7 @@ function ReadyMixPage() {
           <MessageCircle className="size-5" aria-hidden="true" /> Book a pour on WhatsApp
         </a>
         <button type="button" onClick={() => openQuote({ product: PRODUCT })} className={btn.quote}>
-          <FileText className="size-5" aria-hidden="true" /> Request a written quote
+          <FileText className="size-5" aria-hidden="true" /> Get a written quote
         </button>
       </Hero>
 
@@ -153,7 +153,7 @@ function ReadyMixPage() {
                   <MessageCircle className="size-5" aria-hidden="true" /> Book a pour on WhatsApp
                 </a>
                 <button type="button" onClick={() => openQuote({ product: PRODUCT })} className={btn.quoteLight}>
-                  <FileText className="size-5" aria-hidden="true" /> Request a written quote
+                  <FileText className="size-5" aria-hidden="true" /> Get a written quote
                 </button>
                 <a href={site.phoneHref} className={btn.line}>
                   <Phone className="size-5" aria-hidden="true" /> Call {site.phone}
@@ -179,7 +179,7 @@ function ReadyMixPage() {
             <MessageCircle className="size-5" aria-hidden="true" /> Book a pour on WhatsApp
           </a>
           <button type="button" onClick={() => openQuote({ product: PRODUCT })} className={btn.quote}>
-            <FileText className="size-5" aria-hidden="true" /> Request a written quote
+            <FileText className="size-5" aria-hidden="true" /> Get a written quote
           </button>
         </div>
         <p className="mt-6 text-sm text-ink-foreground/75">

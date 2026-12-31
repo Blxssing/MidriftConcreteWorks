@@ -81,7 +81,7 @@ export function AreaCalculator({ product }: { product: string }) {
       <WhatsAppPriceLink
         message={message}
         context={product}
-        label={area ? "Send this area on WhatsApp" : "Get a price on WhatsApp"}
+        label={area ? "Send this area on WhatsApp" : "Get my price on WhatsApp"}
         size="sm"
         className="mt-4 w-full"
       />

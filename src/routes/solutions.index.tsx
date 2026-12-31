@@ -104,7 +104,7 @@ const btn = {
 /** Real WhatsApp link (wa.me, main sales line) with a pre-filled message. */
 function WaLink({
   message,
-  label = "Get a price on WhatsApp",
+  label = "Get my price on WhatsApp",
   zone,
   light,
   href,
@@ -134,7 +134,7 @@ function WaLink({
 
 /** Opens the shared QuoteDialog (written quotation with a reference number). */
 function QuoteButton({
-  label = "Request a written quote",
+  label = "Get a written quote",
   product,
   light,
   outline,

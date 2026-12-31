@@ -202,7 +202,7 @@ export function SiteHeader() {
         hidden && !open && "-translate-y-full lg:translate-y-0",
       )}
     >
-      <div className="mx-auto flex h-14 max-w-[1280px] items-center gap-2 px-4 sm:h-16 sm:gap-3 sm:px-6 lg:h-20 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-[80rem] items-center gap-2 px-4 sm:h-16 sm:gap-3 sm:px-6 lg:h-20 lg:px-8">
         <Link
           to="/"
           className="flex min-w-0 shrink items-center py-2"

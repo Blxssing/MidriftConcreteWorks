@@ -9,7 +9,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 // On Vercel, images uploaded through Lovable (src/assets/*.asset.json → /__l5e/...)
 // aren't in the build, so proxy them from the live Lovable-hosted site.
 // Only applied on Vercel builds; Lovable's own builds are unchanged.
-const vercelNitro = process.env.VERCEL
+const vercelNitro = process.env["VERCEL"]
   ? {
       nitro: {
         routeRules: {

@@ -11,10 +11,10 @@ const base =
 type Size = "md" | "sm";
 const sizeCls = (size: Size) => (size === "sm" ? "min-h-11 px-4 py-2.5 text-[14px]" : "");
 
-/** "Get a price on WhatsApp" — opens WhatsApp straight away with the product written in. */
+/** "Get my price on WhatsApp" — opens WhatsApp straight away with the product written in. */
 export function WhatsAppPriceLink({
   message,
-  label = "Get a price on WhatsApp",
+  label = "Get my price on WhatsApp",
   context,
   size = "md",
   className,
@@ -41,10 +41,10 @@ export function WhatsAppPriceLink({
   );
 }
 
-/** "Request a written quote" — opens the shared QuoteDialog with the product preselected. */
+/** "Get a written quote" — opens the shared QuoteDialog with the product preselected. */
 export function WrittenQuoteButton({
   product,
-  label = "Request a written quote",
+  label = "Get a written quote",
   size = "md",
   tone = "light",
   className,

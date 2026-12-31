@@ -634,3 +634,89 @@ html[data-quote-open] .mobile-action-bar {
     display: none !important;
   }
 }
+
+/* ── Welcome intro (~2s, once per session) ─────────────────────────── */
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem;
+  background: var(--color-ink);
+  color: var(--color-ink-foreground);
+  cursor: pointer;
+  animation: site-intro-out 0.45s cubic-bezier(0.22, 1, 0.36, 1) 1.75s forwards;
+}
+html[data-intro="seen"] .site-intro {
+  display: none;
+}
+.site-intro__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.site-intro__name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  font-size: clamp(1.75rem, 1rem + 4vw, 4rem);
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: site-intro-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+.site-intro__rule {
+  display: block;
+  height: 3px;
+  width: 0;
+  background: var(--color-accent);
+  animation: site-intro-rule 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
+}
+.site-intro__motto {
+  font-size: clamp(1rem, 0.9rem + 0.8vw, 1.5rem);
+  color: var(--color-accent);
+  font-weight: 600;
+  opacity: 0;
+  animation: site-intro-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.6s forwards;
+}
+.site-intro__credit {
+  position: absolute;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  font-size: 0.8125rem;
+  opacity: 0.7;
+}
+@keyframes site-intro-in {
+  to { opacity: 1; transform: none; }
+}
+@keyframes site-intro-rule {
+  to { width: min(240px, 50vw); }
+}
+@keyframes site-intro-out {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-intro { animation-delay: 1.2s; animation-duration: 0.1s; }
+  .site-intro__name, .site-intro__motto { animation: none; opacity: 1; transform: none; }
+  .site-intro__rule { animation: none; width: min(240px, 50vw); }
+}
+
+/* ── Large screens and TVs: scale the whole layout up ───────────────── */
+@media (min-width: 1920px) {
+  html { font-size: 112.5%; }
+}
+@media (min-width: 2560px) {
+  html { font-size: 137.5%; }
+}
+@media (min-width: 3200px) {
+  html { font-size: 175%; }
+}
+
+/* No eyebrow labels above headings (Kev's rule). */
+.eyebrow { display: none !important; }

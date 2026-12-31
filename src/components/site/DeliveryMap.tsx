@@ -114,7 +114,7 @@ export function DeliveryMap() {
             onClick={() => openQuote({ product: "Delivery to site" })}
             className={`${btn} border border-hairline bg-background text-foreground hover:border-foreground`}
           >
-            <FileText className="size-5" aria-hidden="true" /> Request a written quote
+            <FileText className="size-5" aria-hidden="true" /> Get a written quote
           </button>
         </div>
       </div>

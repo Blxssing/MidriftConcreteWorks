@@ -38,16 +38,13 @@ export function HomeHero() {
 
         {/* Copy */}
         <div className="lg:order-1 lg:flex lg:items-center">
-          <Wrap className="py-8 sm:py-12 lg:ml-auto lg:mr-0 lg:max-w-[640px] lg:py-20 lg:pr-12 xl:pr-16">
+          <Wrap className="py-8 sm:py-12 lg:ml-auto lg:mr-0 lg:max-w-[40rem] lg:py-20 lg:pr-12 xl:pr-16">
             <div className="sm:grid sm:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] sm:gap-8 lg:block">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-accent">
-                  Precast concrete manufacturer · Old Nairobi Road, Nakuru
-                </p>
                 {/* Plain H1: fully rendered in the server HTML, never hidden or animated. */}
                 <h1
                   id="home-hero-title"
-                  className="display-1 mt-4 text-balance text-[2.25rem]! leading-[1.02]! sm:text-[2.75rem]! lg:text-[3.5rem]! xl:text-[4rem]!"
+                  className="display-1 text-balance text-[2.25rem]! leading-[1.02]! sm:text-[2.75rem]! lg:text-[3.5rem]! xl:text-[4rem]!"
                 >
                   Cabro, blocks, T-beams and culverts, made in our own Nakuru yard.
                 </h1>

@@ -221,7 +221,7 @@ function CategoryPage() {
 
         <div className="mt-12">
           <WhatsAppPriceBanner
-            title={`Need ${category.name}? Get a price on WhatsApp.`}
+            title={`Need ${category.name}? Get my price on WhatsApp.`}
             lead="Send the product, quantity and delivery town. Not sure how many? Send your plan or measurements and we'll work out the quantity."
             message={message}
             context={category.name}

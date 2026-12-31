@@ -490,7 +490,7 @@ export function QuoteDialog({
             </div>
           ) : (
             <h2 id="quote-dialog-title" tabIndex={-1} className="display-3 pt-2 outline-none">
-              Request a written quote
+              Get a written quote
             </h2>
           )}
           <button

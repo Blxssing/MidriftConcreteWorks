@@ -175,9 +175,6 @@ function ProductPage() {
             <ProductGallery name={product.name} photos={photos} />
           </div>
           <div className="lg:order-1">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-              {category.name} · Made in Nakuru
-            </p>
             <h1 className="mt-3 font-display text-[2.25rem] font-extrabold uppercase leading-[0.98] tracking-[-0.01em] sm:text-[3.25rem]">
               {product.name}
             </h1>

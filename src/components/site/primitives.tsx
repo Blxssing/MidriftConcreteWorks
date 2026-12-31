@@ -27,7 +27,7 @@ function outline(dark?: boolean) {
 
 export function Container({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn("mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8", className)}>
+    <div className={cn("mx-auto w-full max-w-[80rem] px-4 sm:px-6 lg:px-8", className)}>
       {children}
     </div>
   );
@@ -143,7 +143,7 @@ export function AccentLink({ to, children }: { to: string; children: ReactNode }
 
 /** Opens the shared written-quote form (QuoteDialog). */
 export function QuoteCTA({
-  label = "Request a written quote",
+  label = "Get a written quote",
   product,
 }: {
   label?: string;
@@ -172,7 +172,7 @@ export function WhatsAppCTA({
   product,
   message,
   dark,
-  label = "Get a price on WhatsApp",
+  label = "Get my price on WhatsApp",
 }: {
   product?: string;
   message?: string;
@@ -203,7 +203,7 @@ export function WhatsAppCTA({
 
 /** Full-width WhatsApp callout for use inside page sections. */
 export function WhatsAppBanner({
-  title = "Get a price on WhatsApp",
+  title = "Get my price on WhatsApp",
   lead = "Send the product, quantity and site location. Our sales team replies with price and lead time.",
   message,
 }: {

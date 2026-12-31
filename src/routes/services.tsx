@@ -109,10 +109,10 @@ function ServicesPage() {
         imageAlt="Precast concrete production at the Midrift yard in Nakuru"
       >
         <a href={whatsappLink(WA_MESSAGE)} target="_blank" rel="noreferrer" className={btn.wa}>
-          <MessageCircle className="size-5" aria-hidden="true" /> Get a price on WhatsApp
+          <MessageCircle className="size-5" aria-hidden="true" /> Get my price on WhatsApp
         </a>
         <button type="button" onClick={() => openQuote({ product: "Ready-mix or precast service" })} className={btn.quote}>
-          <FileText className="size-5" aria-hidden="true" /> Request a written quote
+          <FileText className="size-5" aria-hidden="true" /> Get a written quote
         </button>
       </Hero>
 
@@ -135,7 +135,7 @@ function ServicesPage() {
                     <MessageCircle className="size-5" aria-hidden="true" /> Get a price for {s.short}
                   </a>
                   <button type="button" onClick={() => openQuote({ product: s.name })} className={btn.line}>
-                    <FileText className="size-5" aria-hidden="true" /> Request a written quote
+                    <FileText className="size-5" aria-hidden="true" /> Get a written quote
                   </button>
                 </div>
                 {s.code === "S-01" ? (
@@ -183,10 +183,10 @@ function ServicesPage() {
         lead="Tell us the grade, volume and pour date. We reply with a written quotation."
       >
         <a href={whatsappLink(WA_MESSAGE)} target="_blank" rel="noreferrer" className={btn.wa}>
-          <MessageCircle className="size-5" aria-hidden="true" /> Get a price on WhatsApp
+          <MessageCircle className="size-5" aria-hidden="true" /> Get my price on WhatsApp
         </a>
         <button type="button" onClick={() => openQuote({ product: "Ready-mix or precast service" })} className={btn.quote}>
-          <FileText className="size-5" aria-hidden="true" /> Request a written quote
+          <FileText className="size-5" aria-hidden="true" /> Get a written quote
         </button>
       </EndBand>
     </>

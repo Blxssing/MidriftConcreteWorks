@@ -10,7 +10,7 @@ export function QuoteLauncher() {
       className="rounded-md border border-hairline bg-card p-6 md:p-8"
     >
       <p className="eyebrow text-muted-foreground">Written quote</p>
-      <h2 className="display-3 mt-3">Request a written quote</h2>
+      <h2 className="display-3 mt-3">Get a written quote</h2>
       <p className="mt-3 text-[15px] text-muted-foreground">
         Tell us what you need. We reply with price, lead time and delivery cost.
       </p>
@@ -33,7 +33,7 @@ export function QuoteLauncher() {
         onClick={() => openQuote({ sourcePage: "/contact" })}
         className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98] sm:w-auto"
       >
-        <FileText className="size-5" aria-hidden="true" /> Request a written quote
+        <FileText className="size-5" aria-hidden="true" /> Get a written quote
       </button>
     </div>
   );

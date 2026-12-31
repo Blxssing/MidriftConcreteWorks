@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { MobileActionBar } from "@/components/site/MobileActionBar";
+import { SiteIntro, INTRO_HEAD_SCRIPT } from "@/components/site/SiteIntro";
 import { QuoteProvider } from "@/components/site/QuoteProvider";
 import { Toaster } from "@/components/ui/sonner";
 import { initAnalytics, trackPageView } from "@/lib/analytics";
@@ -231,8 +232,10 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en-KE">
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: INTRO_HEAD_SCRIPT }} />
       </head>
       <body>
+        <SiteIntro />
         {children}
         <Scripts />
       </body>

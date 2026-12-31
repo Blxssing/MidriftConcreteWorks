@@ -460,7 +460,7 @@ export const categorySeo: Record<string, { title: string; description: string }>
   "ventilation-blocks": {
     title: "Ventilation Blocks in Nakuru | Midrift Concrete",
     description:
-      "Smooth, grill, netted and louver ventilation blocks, plus custom patterns from bespoke moulds. Made in Nakuru. Get a price on WhatsApp.",
+      "Smooth, grill, netted and louver ventilation blocks, plus custom patterns from bespoke moulds. Made in Nakuru. Get my price on WhatsApp.",
   },
   "road-concrete": {
     title: "Precast Culverts and Road Kerbs in Nakuru | Midrift",

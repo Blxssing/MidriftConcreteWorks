@@ -30,8 +30,7 @@ export function ProductsHero({
       <Container className="grid gap-8 py-10 sm:py-14 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-14 lg:py-20">
         <div>
           {breadcrumb}
-          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-accent">{eyebrow}</p>
-          <h1 className="mt-4 font-display text-[2.25rem] font-extrabold uppercase leading-[0.98] tracking-[-0.01em] sm:text-[3.25rem] lg:text-[4.25rem]">
+                    <h1 className="mt-4 font-display text-[2.25rem] font-extrabold uppercase leading-[0.98] tracking-[-0.01em] sm:text-[3.25rem] lg:text-[4.25rem]">
             {title}
           </h1>
           {lead ? (

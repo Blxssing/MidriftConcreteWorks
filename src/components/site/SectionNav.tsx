@@ -74,7 +74,7 @@ export function SectionNav({
     >
       <ul
         ref={listRef}
-        className="mx-auto flex max-w-[1280px] gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-8 lg:justify-center lg:px-10 [&::-webkit-scrollbar]:hidden"
+        className="mx-auto flex max-w-[80rem] gap-1 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:px-8 lg:justify-center lg:px-10 [&::-webkit-scrollbar]:hidden"
       >
         {items.map((item) => (
           <li key={item.id} className="shrink-0">

@@ -4,7 +4,7 @@ import { WhatsAppPriceLink, WrittenQuoteButton } from "./ProductCtas";
 
 /** "Know what you need?" band with a direct WhatsApp link and the written-quote form. */
 export function WhatsAppPriceBanner({
-  title = "Know what you need? Get a price on WhatsApp.",
+  title = "Know what you need? Get my price on WhatsApp.",
   lead = "Send the product, quantity and delivery town.",
   message,
   context,

@@ -7,7 +7,7 @@ import { useQuote } from "@/components/site/QuoteProvider";
 
 /** Home page container: 1280px max, phone/tablet/desktop gutters. */
 export function Wrap({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-10", className)}>{children}</div>;
+  return <div className={cn("mx-auto w-full max-w-[80rem] px-5 sm:px-8 lg:px-10", className)}>{children}</div>;
 }
 
 /** Section spacing per breakpoint: 56 / 72 / 112 px. */
@@ -22,17 +22,9 @@ export function Eyebrow({
   dark?: boolean | undefined;
   className?: string | undefined;
 }) {
-  return (
-    <p
-      className={cn(
-        "text-xs font-semibold uppercase tracking-[0.08em]",
-        dark ? "text-accent" : "text-accent-ink",
-        className,
-      )}
-    >
-      {children}
-    </p>
-  );
+  // Kev's rule: no eyebrow labels above headings.
+  void children; void dark; void className;
+  return null;
 }
 
 export function Heading({
@@ -76,7 +68,7 @@ const btnBase =
 /** Real WhatsApp link (wa.me) with a pre-filled message. Never opens the form. */
 export function WhatsAppButton({
   message,
-  label = "Get a price on WhatsApp",
+  label = "Get my price on WhatsApp",
   zone,
   className,
   dark,
@@ -110,7 +102,7 @@ export function WhatsAppButton({
 
 /** Opens the shared QuoteDialog (written quotation with a reference number). */
 export function QuoteButton({
-  label = "Request a written quote",
+  label = "Get a written quote",
   product,
   zone,
   variant = "outline",
