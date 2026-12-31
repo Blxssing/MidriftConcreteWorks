@@ -1,5 +1,4 @@
 import cabroVenus from "@/assets/photos/cabro-venus.jpg";
-import cabroHero from "@/assets/cabro-hero.jpg.asset.json";
 import cabroDubro from "@/assets/photos/cabro-dubro.jpg";
 import cabroArrow from "@/assets/photos/cabro-arrow.jpg";
 import cabroThara from "@/assets/photos/cabro-thara.jpg";
@@ -209,7 +208,7 @@ const paver = (
     ...base,
     image,
     photoSlots: base.photoSlots.map((s, i) =>
-      i === 0 ? { ...s, image, note: `${name} laid on site.` } : s,
+      i === 0 ? { ...s, image, note: `${name} from Midrift.` } : s,
     ),
   };
 };
@@ -253,7 +252,7 @@ const rawCategories: Category[] = [
     intro: "Interlocking cabro engineered for traffic, drainage and long service life.",
     description:
       "Midrift manufactures interlocking cabro for driveways, parking yards, walkways, estates, industrial hardstands and commercial developments. Every batch is produced under controlled mixing and compaction for consistent dimension and strength.",
-    image: cabroHero.url,
+    image: cabroArrow,
     photoSlots: photoSlots("Cabro").map((s, i) => ({
       ...s,
       image: [cabroArrow, cabroUni][i] as string,
@@ -412,16 +411,32 @@ const rawCategories: Category[] = [
   },
 ];
 
-/** Photography is complete, so empty reserved slots are dropped from the UI. */
-const withFilledSlots = <T extends { photoSlots: PhotoSlot[] }>(item: T): T => ({
+/** Photos taken at the Midrift yard or on Midrift jobs. Add new ones here; anything else is captioned as an example. */
+const OWN_PHOTOS = new Set<string>([
+  tbeam1, tbeam2, tbeam3, tbeam4,
+  cabroArrow, cabroUni, cabroVenus, cabroThara, cabroDubro, cabroMeera, cabroNormal, cabroCustom,
+  culvert300, culvert600, culvert900,
+  doubleSinkImg, roadKerbsImg, kenhaMarkersImg,
+]);
+
+/** Drops empty photo slots, puts Midrift's own photos first and captions the rest honestly. */
+const withFilledSlots = <T extends { name: string; photoSlots: PhotoSlot[] }>(item: T): T => ({
   ...item,
-  photoSlots: item.photoSlots.filter((s) => !!s.image),
+  photoSlots: item.photoSlots
+    .filter((s) => !!s.image)
+    .map((s) => (OWN_PHOTOS.has(s.image!) ? s : { ...s, note: `${item.name}, example photo` }))
+    .sort((a, b) => Number(OWN_PHOTOS.has(b.image!)) - Number(OWN_PHOTOS.has(a.image!))),
 });
 
-export const categories: Category[] = rawCategories.map((c) => ({
-  ...withFilledSlots(c),
-  products: c.products.map(withFilledSlots),
-}));
+export const categories: Category[] = rawCategories.map((c) => {
+  const category = withFilledSlots(c);
+  const image = category.photoSlots[0]?.image ?? category.image;
+  return {
+    ...category,
+    ...(image ? { image } : {}),
+    products: c.products.map(withFilledSlots),
+  };
+});
 
 export const allProducts = categories.flatMap((c) => c.products);
 

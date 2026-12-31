@@ -11,7 +11,7 @@ import { familyMessage } from "@/components/products/links";
 /** Page headings per family (copy plan 4.3). */
 const HEADINGS: Record<string, { h1: string; lead: string }> = {
   "t-beam": {
-    h1: "Precast T-Beams for suspended slabs",
+    h1: "Precast T‑Beams for suspended slabs",
     lead: "Precast T-beams for suspended floor and roof systems, cast and cured in our Nakuru yard. Used with hollow pot or filler blocks, they cut most of the formwork and props an in-situ slab needs.",
   },
   cabro: {
@@ -195,7 +195,7 @@ function CategoryPage() {
 
         {extraPhotos.length > 0 ? (
           <div className="mt-12">
-            <h2 className="font-display text-2xl font-extrabold">From our yard and sites</h2>
+            <h2 className="font-display text-2xl font-extrabold">More photos</h2>
             <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {extraPhotos.map((s) =>
                 s.image ? (
