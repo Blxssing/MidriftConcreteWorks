@@ -39,7 +39,7 @@ export function MobileActionBar() {
   const { product } = pageSubject(pathname);
 
   const item =
-    "flex h-14 min-w-0 items-center justify-center gap-2 rounded-md px-2 text-[15px] font-semibold leading-none transition-[background-color,transform] duration-150 active:scale-[0.98]";
+    "flex h-14 min-w-0 items-center justify-center gap-1.5 rounded-md px-1 text-[15px] font-semibold leading-none transition-[background-color,transform] duration-150 active:scale-[0.98]";
 
   return (
     <nav
@@ -47,7 +47,7 @@ export function MobileActionBar() {
       data-cta-zone="mobile-action-bar"
       className="mobile-action-bar raised fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden print:hidden"
     >
-      <div className="mx-auto grid max-w-3xl grid-cols-[1fr_1fr_1.35fr] gap-2 px-2 py-1">
+      <div className="mx-auto grid max-w-3xl grid-cols-[0.8fr_1.2fr_1.2fr] gap-2 px-2 py-1">
         <a
           href={site.phoneHref}
           onClick={() =>

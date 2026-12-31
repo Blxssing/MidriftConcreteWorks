@@ -153,7 +153,12 @@ export const submitQuoteRequest = createServerFn({ method: "POST" })
     if (result.syncStatus !== "submitted" && result.syncStatus !== "skipped_no_email") {
       try {
         const { syncQuoteToReatech } = await import("./reatech/sync.server");
-        result.syncStatus = await syncQuoteToReatech(row.id, { formToken: data.formToken, tokenIssuedAt: data.tokenIssuedAt });
+        result.syncStatus = await syncQuoteToReatech(row.id, {
+          formToken: data.formToken,
+          tokenIssuedAt: data.tokenIssuedAt,
+          // The browser's token can be missing or old; fetch a fresh one here instead of leaving the lead unsent.
+          allowServerToken: true,
+        });
       } catch {
         console.warn("[quote] post_save_sync_failure", { diagnosticId, reference: row.reference });
       }

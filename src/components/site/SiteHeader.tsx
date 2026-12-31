@@ -329,12 +329,12 @@ export function SiteHeader() {
           </button>
         </div>
 
-        {/* Phone/tablet: Get quote + Menu */}
+        {/* Tablet: Get quote + Menu. On phones the bottom bar already has Get a quote. */}
         <div className="ml-auto flex shrink-0 items-center gap-2 min-[860px]:ml-2 lg:hidden">
           <button
             type="button"
             onClick={startQuote}
-            className="ios-cta inline-flex h-11 items-center rounded-md bg-accent px-3.5 text-[15px] font-bold text-accent-foreground"
+            className="ios-cta hidden h-11 items-center sm:inline-flex rounded-md bg-accent px-3.5 text-[15px] font-bold text-accent-foreground"
           >
             Get quote
           </button>

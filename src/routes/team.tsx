@@ -8,7 +8,9 @@ import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { TeamCard } from "@/components/site/TeamCard";
 import { VisitYard } from "@/components/site/LocationMap";
 import { membersOf, teamGroups, teamValues } from "@/data/team";
-import manufacturingImg from "@/assets/manufacturing.jpg";
+import manufacturingImgAsset from "@/assets/tbeam-4.jpg.asset.json";
+
+const manufacturingImg = manufacturingImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/team";
@@ -51,7 +53,7 @@ function TeamPage() {
         title="The team behind Midrift"
         lead="The people who run the yard, prepare your quotation and check your order."
         image={manufacturingImg}
-        imageAlt="The Midrift Concrete Works production yard in Nakuru"
+        imageAlt="The Midrift yard in Nakuru, with T-beams ready to load"
       >
         <WaLink zone="team-hero" message={WA_MESSAGE} label="Talk to sales on WhatsApp" />
         <QuoteButton outline />

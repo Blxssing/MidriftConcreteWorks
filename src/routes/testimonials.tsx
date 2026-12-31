@@ -5,7 +5,9 @@ import { site, whatsappLink } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
-import projectYard from "@/assets/project-yard.jpg";
+import projectYardAsset from "@/assets/project-IMG-20260828-WA0003.jpg.asset.json";
+
+const projectYard = projectYardAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/testimonials";
@@ -58,7 +60,7 @@ function TestimonialsPage() {
         title="Customer reviews"
         lead="We don't write our own reviews. Read what customers say on Google, or visit the yard and judge for yourself."
         image={projectYard}
-        imageAlt="The Midrift Concrete Works yard on Old Nairobi Road, Nakuru"
+        imageAlt="A finished cabro driveway at a home in Nakuru County"
       >
         <a
           href={site.reviewsUrl}

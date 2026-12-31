@@ -5,7 +5,9 @@ import { site, whatsappLink } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
-import logisticsImg from "@/assets/logistics.jpg";
+import logisticsImgAsset from "@/assets/project-IMG-20260828-WA0001.jpg.asset.json";
+
+const logisticsImg = logisticsImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/bulk-wholesale";
@@ -47,7 +49,7 @@ function BulkPage() {
         title="Bulk and trade supply"
         lead="For contractors, developers, hardware stores and county projects that order by the lorry-load. Volume pricing, scheduled production and phased delivery."
         image={logisticsImg}
-        imageAlt="A loaded lorry leaving the Midrift yard in Nakuru"
+        imageAlt="A crew offloading cabro from the delivery truck at a site in Nakuru County"
       >
         <QuoteButton label="Request trade pricing" product={PRODUCT} />
         <WaLink zone="bulk-hero" message={WA_MESSAGE} label="Talk to sales on WhatsApp" />

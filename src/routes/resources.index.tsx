@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CTABand, PageHero, Section, SectionHead } from "@/components/site/primitives";
-import manufacturing from "@/assets/manufacturing.jpg";
+import manufacturingAsset from "@/assets/tbeam-1.jpg.asset.json";
+
+const manufacturing = manufacturingAsset.url;
 
 export const Route = createFileRoute("/resources/")({
   head: () => ({
@@ -66,7 +68,7 @@ function ResourcesPage() {
         title="Guidance before you order"
         lead="Short, practical notes from our production and technical team to help you specify and receive the right product."
         image={manufacturing}
-        imageAlt="Precast concrete manufacturing process"
+        imageAlt="T-beams stacked in the Midrift yard in Nakuru"
       />
 
       <Section>
@@ -78,7 +80,7 @@ function ResourcesPage() {
         <div className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-hairline md:grid-cols-2 lg:grid-cols-3">
           {guides.map((g) => (
             <article key={g.code} className="bg-card p-8">
-              <span className="font-mono text-xs text-accent">{g.code}</span>
+              <span className="font-mono text-xs text-muted-foreground">{g.code}</span>
               <h3 className="mt-4 font-display text-lg font-bold uppercase tracking-tight">{g.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{g.body}</p>
             </article>

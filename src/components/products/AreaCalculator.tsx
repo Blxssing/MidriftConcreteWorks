@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useQuote } from "@/components/site/QuoteProvider";
 import { WhatsAppPriceLink } from "./ProductCtas";
 
 const parse = (v: string) => {
@@ -15,6 +16,7 @@ const fmt = (n: number) => (Math.round(n * 100) / 100).toLocaleString("en-KE", {
  */
 export function AreaCalculator({ product }: { product: string }) {
   const ids = { l: useId(), w: useId(), cuts: useId(), out: useId() };
+  const { openQuote } = useQuote();
   const [length, setLength] = useState("");
   const [width, setWidth] = useState("");
   const [cuts, setCuts] = useState(true);
@@ -85,6 +87,16 @@ export function AreaCalculator({ product }: { product: string }) {
         size="sm"
         className="mt-4 w-full"
       />
+      {area > 0 && (
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => openQuote({ product, quantity: String(Math.round(total * 100) / 100), unit: "square metres" })}
+          className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-md border border-ink/80 px-4 text-[15px] font-semibold transition-colors hover:bg-ink hover:text-ink-foreground"
+        >
+          Add this area to a written quote
+        </button>
+      )}
     </div>
   );
 }

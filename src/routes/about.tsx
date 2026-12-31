@@ -3,9 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, MessageCircle } from "lucide-react";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { VisitYard } from "@/components/site/LocationMap";
-import heroImg from "@/assets/hero-yard.jpg";
-import manufacturingImg from "@/assets/manufacturing.jpg";
+import heroImgAsset from "@/assets/road-kerbs.jpg.asset.json";
+import manufacturingImgAsset from "@/assets/tbeam-1.jpg.asset.json";
 import { site, whatsappLink } from "@/data/site";
+
+const heroImg = heroImgAsset.url;
+
+const manufacturingImg = manufacturingImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "About Midrift Concrete Works, Nakuru";
@@ -40,7 +44,7 @@ function AboutPage() {
         title="A Nakuru precast manufacturer"
         lead="Midrift Concrete Works Ltd makes and supplies precast concrete and ready-mix from our yard on Old Nairobi Road, Nakuru."
         image={heroImg}
-        imageAlt="The Midrift Concrete Works production yard on Old Nairobi Road, Nakuru"
+        imageAlt="Road kerbs stacked in the Midrift yard in Nakuru"
       >
         <a href={site.mapsUrl} target="_blank" rel="noreferrer" className={btn.quote}>
           <MapPin className="size-5" aria-hidden="true" /> Visit the yard
@@ -74,7 +78,7 @@ function AboutPage() {
           </div>
           <img
             src={manufacturingImg}
-            alt="Precast concrete production at the Midrift yard in Nakuru"
+            alt="T-beams stacked in the Midrift yard in Nakuru"
             loading="lazy"
             decoding="async"
             className="aspect-4/3 w-full rounded-[4px] object-cover"

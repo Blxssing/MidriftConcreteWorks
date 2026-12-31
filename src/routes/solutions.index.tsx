@@ -6,7 +6,9 @@ import { site, whatsappLink } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section } from "@/components/site/primitives";
-import manufacturingImg from "@/assets/manufacturing.jpg";
+import manufacturingImgAsset from "@/assets/project-IMG-20260828-WA0005.jpg.asset.json";
+
+const manufacturingImg = manufacturingImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/solutions";
@@ -28,7 +30,7 @@ function SolutionsIndex() {
         title="Who we supply"
         lead="Home builders, contractors, developers, hardware stores, county projects and design consultants. Here is how we work with each."
         image={manufacturingImg}
-        imageAlt="Precast concrete production at the Midrift yard in Nakuru"
+        imageAlt="A paved pedestrian walkway in Nakuru County"
       >
         <WaLink zone="solutions-hero" message={WA_MESSAGE} label="Talk to sales on WhatsApp" />
         <QuoteButton outline />

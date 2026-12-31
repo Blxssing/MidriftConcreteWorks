@@ -5,7 +5,6 @@ import { projects } from "@/data/projects";
 import { solutions } from "@/data/solutions";
 
 const BASE_URL = "https://midriftconcreteworks.com";
-const LASTMOD = new Date().toISOString().slice(0, 10);
 
 interface SitemapEntry {
   path: string;
@@ -58,7 +57,6 @@ export const Route = createFileRoute("/sitemap.xml")({
           [
             `  <url>`,
             `    <loc>${BASE_URL}${e.path}</loc>`,
-            `    <lastmod>${LASTMOD}</lastmod>`,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,

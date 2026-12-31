@@ -1,6 +1,6 @@
 import { Clock, Factory, FileText, Truck } from "lucide-react";
-import heroImg from "@/assets/hero-yard.jpg";
-import heroImgSm from "@/assets/hero-yard-sm.jpg";
+import heroImg from "@/assets/yard-tbeams.webp";
+import heroImgWide from "@/assets/yard-tbeams-wide.webp";
 import { CallLink, QuoteButton, WhatsAppButton, Wrap, homeMessage } from "./shared";
 import { QuoteStarter } from "./QuoteStarter";
 import { OpenNow } from "./OpenNow";
@@ -19,17 +19,18 @@ export function HomeHero() {
       <div className="lg:grid lg:min-h-[min(760px,calc(100svh-80px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         {/* Photo: full colour, static, LCP. Top strip on phone/tablet, right half (bleeding to edge) on desktop. */}
         <figure className="relative lg:order-2">
-          <img
-            src={heroImg}
-            srcSet={`${heroImgSm} 900w, ${heroImg} 1400w`}
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            alt="Pallets of precast concrete paving blocks in the Midrift production yard"
-            width={1400}
-            height={792}
-            fetchPriority="high"
-            decoding="async"
-            className="aspect-[16/10] max-h-[38svh] w-full object-cover sm:aspect-[16/7] sm:max-h-none lg:absolute lg:inset-0 lg:aspect-auto lg:h-full"
-          />
+          <picture>
+            <source media="(min-width: 1024px)" srcSet={heroImg} width={1080} height={1260} />
+            <img
+              src={heroImgWide}
+              alt="A Midrift team member checking T-beams in the yard in Nakuru"
+              width={900}
+              height={600}
+              fetchPriority="high"
+              decoding="async"
+              className="aspect-[16/10] max-h-[38svh] w-full object-cover object-top sm:aspect-[16/7] sm:max-h-none lg:absolute lg:inset-0 lg:aspect-auto lg:h-full lg:object-center"
+            />
+          </picture>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink to-transparent lg:hidden"

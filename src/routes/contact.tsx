@@ -8,7 +8,9 @@ import { SocialIcons } from "@/components/site/SocialIcons";
 import { Container, Section } from "@/components/site/primitives";
 import { QuoteLauncher } from "@/components/site/QuoteLauncher";
 import { LocationMap, YARD_LANDMARK } from "@/components/site/LocationMap";
-import yard from "@/assets/project-yard.jpg";
+import yardAsset from "@/assets/road-kerbs.jpg.asset.json";
+
+const yard = yardAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/contact";

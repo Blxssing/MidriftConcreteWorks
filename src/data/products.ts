@@ -210,7 +210,7 @@ const withImages = (product: Product, images: { url: string; note?: string }[]):
     ...product,
     ...(first ? { image: first } : null),
     photoSlots: product.photoSlots.map((s, i) =>
-      images[i] ? { ...s, image: images[i]!.url, note: images[i]!.note ?? `${product.name} produced at the Midrift yard.` } : s,
+      images[i] ? { ...s, image: images[i]!.url, note: images[i]!.note ?? `${product.name}.` } : s,
     ),
   };
 };
@@ -277,7 +277,7 @@ const rawCategories: Category[] = [
     photoSlots: photoSlots("Concrete Blocks").map((sl, i) => ({
       ...sl,
       image: [blocksSlot1.url, blocksSlot2.url][i] as string,
-      note: "Precast units from the Midrift yard.",
+      note: "Precast concrete units.",
     })),
     products: [
       block("hollow-blocks", "Hollow Concrete Blocks", "Lighter walling units with cores for services and reduced dead load.", "Hollow blocks reduce wall dead load and allow services and reinforcement to be routed through the cores.", ["External walling", "Internal walling", "Boundary walls"], imgHollow.url),
@@ -375,7 +375,7 @@ const rawCategories: Category[] = [
     photoSlots: photoSlots("Building and Infrastructure").map((sl, i) => ({
       ...sl,
       image: [doubleSinkImg.url, roadKerbsImg.url][i] as string,
-      note: "Precast building components from the Midrift yard.",
+      note: "Precast building components.",
     })),
     products: [
       withImages(p("building-infrastructure", "waffles", "Waffle Slab Units", "Waffle units for ribbed slab construction.", "Waffle moulding units form ribbed slabs that reduce concrete volume while keeping structural depth.", ["Suspended slabs", "Commercial floors", "Institutional buildings"], ["Standard", "To engineer's specification"], ["To project specification"], civilSpecs), [{ url: imgWaffles.url, note: "Waffle ribbed slab soffit." }]),
@@ -396,7 +396,7 @@ const rawCategories: Category[] = [
     photoSlots: photoSlots("Custom Precast Solutions").map((sl, i) => ({
       ...sl,
       image: [up1.url, up2.url][i] as string,
-      note: "Custom precast units produced at the Midrift yard.",
+      note: "Precast units made to order.",
     })),
     products: [],
   },

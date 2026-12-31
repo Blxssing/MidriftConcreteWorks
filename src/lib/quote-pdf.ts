@@ -1,4 +1,5 @@
 import { site } from "@/data/site";
+import { productLines } from "@/lib/quote-shared";
 
 export type QuotationPdfData = {
   reference: string;
@@ -67,12 +68,17 @@ export async function downloadQuotationPdf(data: QuotationPdfData) {
   doc.line(M, y, pageW - M, y);
   y += 26;
 
+  const products = productLines(data.product);
   const rows: Array<[string, string]> = [
     ["Customer", data.fullName],
     ["Phone", data.phone],
     ...(data.email ? ([["Email", data.email]] as Array<[string, string]>) : []),
-    ["Product", data.product],
-    ["Quantity", data.quantityLabel ?? "To be confirmed"],
+    ...(products.length > 1
+      ? ([["Products", products.join("\n")]] as Array<[string, string]>)
+      : ([
+          ["Product", data.product],
+          ["Quantity", data.quantityLabel ?? "To be confirmed"],
+        ] as Array<[string, string]>)),
     ["Delivery location", data.locationText],
     ...(data.mapsLink ? ([["Map link", data.mapsLink]] as Array<[string, string]>) : []),
     ["Required by", data.timeframe ?? "Flexible"],

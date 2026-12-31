@@ -12,6 +12,92 @@ export const timeframes = [
 
 export const quantityUnits = ["pieces", "square metres", "metres", "cubic metres", "units", "pallets", "trips / loads"] as const;
 
+/* ---------- Quote list: several products in one request ---------- */
+
+export const MAX_QUOTE_ITEMS = 10;
+
+export type QuoteItem = {
+  product: string;
+  quantity: string;
+  unit: string;
+  /** The customer chose this product in the form (not pre-filled by a page). */
+  picked?: true;
+};
+
+/** The unit customers normally buy a product in, used as the starting choice. */
+export function defaultUnitFor(product: string): (typeof quantityUnits)[number] {
+  if (/ready-?mix/i.test(product)) return "cubic metres";
+  if (/paver|paving|cabro|slab|tile/i.test(product)) return "square metres";
+  return "pieces";
+}
+
+export const emptyItem = (product = ""): QuoteItem => ({ product, quantity: "", unit: defaultUnitFor(product) });
+
+const ITEM_SEPARATOR = "; ";
+
+/**
+ * Maps the list onto the saved request. One line uses product/quantity/unit as
+ * before; several lines are written into `product`, so no database change is needed.
+ */
+export function itemsToFields(items: QuoteItem[]) {
+  const lines = items.filter((i) => i.product.trim());
+  const only = lines.length <= 1 ? lines[0] : undefined;
+  if (lines.length <= 1) {
+    const quantity = only?.quantity.trim() ?? "";
+    return { product: only?.product ?? "", quantity, unit: only?.unit ?? "", notSureQuantity: !!only && !quantity };
+  }
+  return {
+    product: lines
+      .map((i) => `${i.product.replaceAll(";", ",")}: ${i.quantity.trim() ? `${i.quantity.trim()} ${i.unit}` : "quantity not sure"}`)
+      .join(ITEM_SEPARATOR),
+    quantity: "",
+    unit: "",
+    notSureQuantity: false,
+  };
+}
+
+/** The products in a saved request, one entry per line of the customer's list. */
+export const productLines = (product: string) => product.split(ITEM_SEPARATOR);
+
+/** Adds the product a page opened the form with, without losing the customer's own lines. */
+export function addToItems(
+  items: QuoteItem[],
+  add: { product?: string | undefined; quantity?: string | undefined; unit?: string | undefined },
+): QuoteItem[] {
+  const product = add.product?.trim();
+  if (!product) {
+    if (!add.quantity) return items.length ? items : [emptyItem()];
+    const [first = emptyItem(), ...rest] = items;
+    return [{ ...first, quantity: add.quantity, unit: add.unit ?? first.unit }, ...rest];
+  }
+  const line: QuoteItem = { ...emptyItem(product), ...(add.quantity ? { quantity: add.quantity } : {}), ...(add.unit ? { unit: add.unit } : {}) };
+  if (items.some((i) => i.product === product)) {
+    return items.map((i) => (i.product === product && add.quantity ? { ...i, quantity: line.quantity, unit: line.unit } : i));
+  }
+  const own = items.filter((i) => i.product && (i.quantity.trim() || i.picked));
+  return own.length >= MAX_QUOTE_ITEMS ? own : [...own, line];
+}
+
+/** Reads the list from an unsent draft, including drafts saved by the older one-product form. */
+export function itemsFromDraft(draft: Record<string, unknown>): QuoteItem[] {
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const raw: unknown[] = Array.isArray(draft["items"]) ? draft["items"] : [draft];
+  const items = raw
+    .filter((v): v is Record<string, unknown> => !!v && typeof v === "object")
+    .filter((v) => text(v["product"]))
+    .slice(0, MAX_QUOTE_ITEMS)
+    .map((v): QuoteItem => {
+      const product = text(v["product"]);
+      return {
+        product,
+        quantity: text(v["quantity"]),
+        unit: text(v["unit"]) || defaultUnitFor(product),
+        ...(v["picked"] === true ? { picked: true as const } : {}),
+      };
+    });
+  return items.length ? items : [emptyItem()];
+}
+
 export const contactMethods = ["whatsapp", "phone", "email"] as const;
 export type ContactMethod = (typeof contactMethods)[number];
 
@@ -88,7 +174,7 @@ export const quoteSchema = z.object({
     .regex(/^[0-9+()\s-]+$/, "Phone can only contain digits, spaces, + ( ) -"),
   email: z.union([z.string().trim().email("Enter a valid email address").max(150), z.literal("")]).optional(),
   preferredContact: z.enum(contactMethods),
-  product: z.string().trim().min(2, "Select the product you need").max(120),
+  product: z.string().trim().min(2, "Choose a product").max(1200),
   quantity: z
     .union([z.string().trim().max(20, "Quantity is too long").regex(/^[0-9.,]*$/, "Quantity must be a number"), z.literal("")])
     .optional(),
@@ -149,7 +235,9 @@ export function quoteLines(r: QuoteRecord) {
   if (r.company) out.push(`Company: ${r.company}`);
   out.push(`Phone: ${r.phone}`);
   if (r.email) out.push(`Email: ${r.email}`);
-  out.push("", "Product:", r.product);
+  const products = productLines(r.product);
+  if (products.length > 1) out.push("", "Products:", ...products.map((p) => `- ${p}`));
+  else out.push("", "Product:", r.product);
   if (r.quantityLabel) out.push("", "Quantity:", r.quantityLabel);
   if (r.deliveryMode) out.push("", "Delivery / collection:", r.deliveryMode);
   out.push("", "Project / Delivery Location:", r.locationText);
@@ -173,12 +261,9 @@ export function buildWhatsAppMessage(r: QuoteRecord) {
  */
 export function quoteReceiptMessage(syncStatus: string) {
   if (syncStatus === "submitted") {
-    return "Your quotation request has been saved and delivered to our sales team's inbox.";
+    return "Your request is saved and delivered to our sales inbox. For the fastest reply, send it on WhatsApp too.";
   }
-  if (syncStatus === "skipped_no_email") {
-    return "Your quotation request has been saved on our website. As no email was provided, please also send it to a salesperson below so they can follow up quickly.";
-  }
-  return "Your quotation request has been saved on our website, but we couldn't confirm delivery to our sales inbox yet. Our team will still see it — to be safe, please also send it to a salesperson below.";
+  return "Your request is saved, but it has not reached our sales team yet. Send it on WhatsApp so they can price it.";
 }
 
 export function buildEmailSubject(r: QuoteRecord) {

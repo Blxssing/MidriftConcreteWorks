@@ -4,7 +4,9 @@ import { Truck, Factory, CheckCircle2, FileText, MessageCircle } from "lucide-re
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { site, whatsappLink } from "@/data/site";
-import manufacturingImg from "@/assets/manufacturing.jpg";
+import manufacturingImgAsset from "@/assets/tbeam-2.jpg.asset.json";
+
+const manufacturingImg = manufacturingImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "Ready-Mix and Precast Services in Nakuru | Midrift";
@@ -106,7 +108,7 @@ function ServicesPage() {
         title="Ready-mix concrete and precast manufacturing"
         lead="We batch and deliver ready-mix concrete, and we cast precast elements to your drawing in our Nakuru yard."
         image={manufacturingImg}
-        imageAlt="Precast concrete production at the Midrift yard in Nakuru"
+        imageAlt="T-beams stacked in the Midrift yard in Nakuru"
       >
         <a href={whatsappLink(WA_MESSAGE)} target="_blank" rel="noreferrer" className={btn.wa}>
           <MessageCircle className="size-5" aria-hidden="true" /> Get my price on WhatsApp

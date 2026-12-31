@@ -2,12 +2,9 @@ import { useId, useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { categories } from "@/data/products";
-import { quantityUnits } from "@/lib/quote-shared";
+import { defaultUnitFor, quantityUnits } from "@/lib/quote-shared";
 import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
-
-/** Same key QuoteDialog uses to restore an unsent draft when it opens. */
-const QUOTE_DRAFT_KEY = "midrift:quote-draft";
 
 type Unit = (typeof quantityUnits)[number];
 const units = quantityUnits.filter((u) => ["pieces", "square metres", "cubic metres", "metres", "trips / loads"].includes(u));
@@ -15,9 +12,7 @@ const units = quantityUnits.filter((u) => ["pieces", "square metres", "cubic met
 /**
  * Compact quote starter (tablet hero / desktop "How to order").
  * Collects product, quantity and site town, then opens the shared QuoteDialog.
- * Answers go to the dialog through openQuote's `prefill` option. They are also
- * merged into the dialog's own unsent-draft store as a fallback, so they still
- * arrive if the dialog only restores the draft.
+ * Answers go to the dialog through openQuote's `prefill` option.
  */
 export function QuoteStarter({ className, headingLevel = "h2" }: { className?: string; headingLevel?: "h2" | "h3" }) {
   const { openQuote } = useQuote();
@@ -30,22 +25,6 @@ export function QuoteStarter({ className, headingLevel = "h2" }: { className?: s
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    try {
-      const raw = localStorage.getItem(QUOTE_DRAFT_KEY);
-      const draft = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
-      const next: Record<string, unknown> = { ...draft };
-      if (quantity.trim()) {
-        next["quantity"] = quantity.trim();
-        next["unit"] = unit;
-      }
-      if (town.trim()) {
-        next["locationText"] = town.trim();
-        next["deliveryMode"] = "delivery";
-      }
-      localStorage.setItem(QUOTE_DRAFT_KEY, JSON.stringify(next));
-    } catch {
-      /* storage unavailable: the dialog still opens */
-    }
     track("quote_starter_continue", { source_page: "/", product: product || "none" });
     openQuote({
       sourcePage: "/",
@@ -80,7 +59,10 @@ export function QuoteStarter({ className, headingLevel = "h2" }: { className?: s
           <select
             id={`${uid}-product`}
             value={product}
-            onChange={(e) => setProduct(e.target.value)}
+            onChange={(e) => {
+              setProduct(e.target.value);
+              setUnit(defaultUnitFor(e.target.value));
+            }}
             className={field}
           >
             <option value="">Choose a product family</option>
@@ -146,7 +128,7 @@ export function QuoteStarter({ className, headingLevel = "h2" }: { className?: s
         <ArrowRight className="size-5" aria-hidden="true" />
       </button>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
-        You get a reference number and a PDF copy of your request.
+        Need several products? Add them in the next step.
       </p>
     </form>
   );

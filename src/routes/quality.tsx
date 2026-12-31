@@ -6,8 +6,12 @@ import { track } from "@/lib/analytics";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { engineer, whatsappTo } from "@/components/products/links";
-import manufacturingImg from "@/assets/manufacturing.jpg";
-import blocksImg from "@/assets/blocks.jpg";
+import manufacturingImgAsset from "@/assets/culvert-600.jpg.asset.json";
+import blocksImgAsset from "@/assets/kenha-markers.jpg.asset.json";
+
+const manufacturingImg = manufacturingImgAsset.url;
+
+const blocksImg = blocksImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const PATH = "/quality";
@@ -57,7 +61,7 @@ function QualityPage() {
         title="How we make precast concrete"
         lead="Eight controlled stages, the same way every batch, so the units on your site match the units you ordered."
         image={manufacturingImg}
-        imageAlt="Precast concrete production at the Midrift yard in Nakuru"
+        imageAlt="Concrete culverts in the Midrift yard in Nakuru"
       >
         <SpecLink />
         <QuoteButton outline />
@@ -101,7 +105,7 @@ function QualityPage() {
         </div>
         <img
           src={blocksImg}
-          alt="Finished concrete blocks stacked on pallets in the Midrift yard, Nakuru"
+          alt="Road reserve boundary markers cast by Midrift, stacked in the yard"
           loading="lazy"
           decoding="async"
           className="h-full min-h-[280px] w-full object-cover sm:min-h-[360px]"

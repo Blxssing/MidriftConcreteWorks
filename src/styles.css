@@ -618,6 +618,14 @@ html[data-quote-open] .mobile-action-bar {
   display: none;
 }
 
+/* While the "Edit with Lovable" badge is on the published site it floats over the
+   bottom right corner, so keep the call, WhatsApp and quote buttons above it. */
+@media (max-width: 1023.98px) {
+  body:has(#lovable-badge) .mobile-action-bar {
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Room for the bottom bar (64px + safe area) on phone and tablet.
    At the end of the page the bar sits over this padding, not over content. */
 @media (max-width: 1023.98px) {

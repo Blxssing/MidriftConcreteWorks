@@ -20,11 +20,11 @@ export function QuoteLauncher() {
           location
         </li>
         <li className="flex gap-2">
-          <span aria-hidden="true">–</span> Your request is saved with a reference number
+          <span aria-hidden="true">–</span> Put several products in one request
         </li>
         <li className="flex gap-2">
-          <span aria-hidden="true">–</span> Download a PDF copy, then send it to sales on WhatsApp
-          or by email
+          <span aria-hidden="true">–</span> Send it to sales on WhatsApp or by email, with a
+          reference number
         </li>
       </ul>
       <button

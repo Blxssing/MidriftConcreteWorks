@@ -1,9 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero, Section, SectionHead } from "@/components/site/primitives";
 import { AgencyLink, AGENCY_NAME } from "@/components/site/AgencyCredit";
-import manufacturing from "@/assets/manufacturing.jpg";
-import logistics from "@/assets/logistics.jpg";
-import yard from "@/assets/project-yard.jpg";
+import manufacturingAsset from "@/assets/tbeam-1.jpg.asset.json";
+import logisticsAsset from "@/assets/project-IMG-20260828-WA0001.jpg.asset.json";
+import yardAsset from "@/assets/road-kerbs.jpg.asset.json";
+
+const yard = yardAsset.url;
+
+const logistics = logisticsAsset.url;
+
+const manufacturing = manufacturingAsset.url;
 
 const CASE_URL = "https://midriftconcreteworks.com/resources/midrift-digital-transformation";
 
@@ -68,7 +74,7 @@ function CaseStudyPage() {
         title="Midrift Concrete Works — Digital Transformation"
         lead="Building a digital platform for construction products, project enquiries and business growth."
         image={manufacturing}
-        imageAlt="Precast concrete manufacturing at the Midrift yard"
+        imageAlt="T-beams stacked in the Midrift yard in Nakuru"
       />
 
       <Section>
@@ -87,7 +93,7 @@ function CaseStudyPage() {
         <div className="mt-12 grid gap-px overflow-hidden rounded-2xl bg-hairline md:grid-cols-2 lg:grid-cols-3">
           {strategy.map((s) => (
             <article key={s.code} className="bg-card p-8">
-              <span className="font-mono text-xs text-accent">{s.code}</span>
+              <span className="font-mono text-xs text-muted-foreground">{s.code}</span>
               <h3 className="mt-4 font-display text-lg font-bold uppercase tracking-tight">{s.title}</h3>
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
             </article>
@@ -109,14 +115,14 @@ function CaseStudyPage() {
           <div className="grid gap-6">
             <img
               src={yard}
-              alt="Midrift production yard shown on the website"
+              alt="Road kerbs stacked in the Midrift yard in Nakuru"
               loading="lazy"
               decoding="async"
               className="aspect-4/3 w-full rounded-2xl object-cover"
             />
             <img
               src={logistics}
-              alt="Delivery truck loaded with precast concrete products"
+              alt="A crew offloading cabro at a site in Nakuru County"
               loading="lazy"
               decoding="async"
               className="aspect-4/3 w-full rounded-2xl object-cover"

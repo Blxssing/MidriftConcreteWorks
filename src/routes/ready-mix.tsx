@@ -4,7 +4,9 @@ import { FileText, MessageCircle, Phone } from "lucide-react";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { useQuote } from "@/components/site/QuoteProvider";
 import { site, whatsappLink } from "@/data/site";
-import manufacturingImg from "@/assets/manufacturing.jpg";
+import manufacturingImgAsset from "@/assets/project-IMG-20260828-WA0006.jpg.asset.json";
+
+const manufacturingImg = manufacturingImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "Ready-Mix Concrete in Nakuru: C15 to C35 | Midrift";
@@ -74,7 +76,7 @@ function ReadyMixPage() {
         title="Ready-mix concrete, batched to your grade"
         lead="C15 to C35 and above, delivered fresh by transit mixer. Send the grade, volume, slump and pour date, and we confirm price, trucks and timing in writing."
         image={manufacturingImg}
-        imageAlt="Concrete production at the Midrift yard in Nakuru"
+        imageAlt="T-beams and filler blocks set out for a suspended slab"
       >
         <a href={whatsappLink(WA_MESSAGE)} target="_blank" rel="noreferrer" className={btn.wa}>
           <MessageCircle className="size-5" aria-hidden="true" /> Book a pour on WhatsApp

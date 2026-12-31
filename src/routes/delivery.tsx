@@ -3,8 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MessageCircle, Music2, Phone } from "lucide-react";
 import { Container, Section, SectionHead } from "@/components/site/primitives";
 import { DeliveryMap, deliveryWhatsAppMessage } from "@/components/site/DeliveryMap";
-import logisticsImg from "@/assets/logistics.jpg";
+import logisticsImgAsset from "@/assets/project-IMG-20260828-WA0004.jpg.asset.json";
 import { emailLink, site, whatsappLink } from "@/data/site";
+
+const logisticsImg = logisticsImgAsset.url;
 
 const SITE = "https://midriftconcreteworks.com";
 const TITLE = "Precast Concrete Delivery in Nakuru | Midrift";
@@ -63,7 +65,7 @@ function DeliveryPage() {
         title="From our yard to your site"
         lead="Local delivery within Nakuru town, wider areas by arrangement, or collect from Old Nairobi Road. Delivery cost and dates are confirmed in your quotation."
         image={logisticsImg}
-        imageAlt="Lorry loaded with palletised precast concrete leaving the Midrift yard"
+        imageAlt="Cabro being laid at a site in Nakuru County, with the delivery truck behind"
       >
         <a href={whatsappLink(deliveryWhatsAppMessage)} target="_blank" rel="noreferrer" className={btn.wa}>
           <MessageCircle className="size-5" aria-hidden="true" /> Check delivery to my site
@@ -138,7 +140,7 @@ function DeliveryPage() {
             <MessageCircle className="size-6 shrink-0" aria-hidden="true" />
             <span>
               <span className="block text-base font-semibold">WhatsApp us</span>
-              <span className="block text-sm opacity-90">{site.whatsappDisplay}</span>
+              <span className="block text-sm">{site.whatsappDisplay}</span>
             </span>
           </a>
           <a href={site.phoneHref} className={`${tile} bg-ink text-ink-foreground hover:bg-ink/90`}>

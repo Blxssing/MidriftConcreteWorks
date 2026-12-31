@@ -11,6 +11,8 @@ import {
   Phone,
   FileDown,
   ChevronDown,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { categories } from "@/data/products";
@@ -29,8 +31,14 @@ import {
   offloadingOptions,
   TOKEN_MAX_AGE_MS,
   quoteReceiptMessage,
+  MAX_QUOTE_ITEMS,
+  addToItems,
+  defaultUnitFor,
+  emptyItem,
+  itemsFromDraft,
+  itemsToFields,
 } from "@/lib/quote-shared";
-import type { ContactMethod, QuoteInput } from "@/lib/quote-shared";
+import type { ContactMethod, QuoteInput, QuoteItem } from "@/lib/quote-shared";
 import { WhatsAppIcon } from "./SocialIcons";
 import type { QuotePrefill } from "./QuoteProvider";
 
@@ -44,7 +52,6 @@ type Errors = Partial<Record<keyof QuoteInput, string | undefined>>;
 const OPTIONAL_FIELDS = [
   "email",
   "company",
-  "quantity",
   "siteAccess",
   "offloading",
   "timeframe",
@@ -60,9 +67,14 @@ const errTextCls = "mt-1.5 text-[13px] font-medium text-destructive";
 const secondaryBtn =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-input bg-card px-4 text-[15px] font-semibold text-foreground transition-colors hover:bg-concrete";
 
-const productOptions = categories
-  .flatMap((c) => [c.name, ...c.products.map((p) => p.name)])
-  .concat("Other");
+const READY_MIX = "Ready-mix concrete";
+const knownProducts = new Set([
+  ...categories.flatMap((c) => [c.name, ...c.products.map((p) => p.name)]),
+  READY_MIX,
+  "Other",
+]);
+
+const validQuantity = (q: string) => /^[0-9.,]{0,20}$/.test(q.trim());
 
 type FormState = {
   fullName: string;
@@ -70,9 +82,7 @@ type FormState = {
   phone: string;
   email: string;
   preferredContact: ContactMethod;
-  product: string;
-  quantity: string;
-  unit: string;
+  items: QuoteItem[];
   deliveryMode: "delivery" | "collection";
   siteAccess: string;
   offloading: string;
@@ -88,9 +98,7 @@ const emptyForm: FormState = {
   phone: "",
   email: "",
   preferredContact: "whatsapp",
-  product: "",
-  quantity: "",
-  unit: "pieces",
+  items: [emptyItem()],
   deliveryMode: "delivery",
   siteAccess: "",
   offloading: "",
@@ -105,7 +113,6 @@ function hasOptionalValues(f: FormState) {
     !!(
       f.email ||
       f.company ||
-      f.quantity ||
       f.siteAccess ||
       f.offloading ||
       f.timeframe ||
@@ -142,8 +149,8 @@ export function QuoteDialog({
   const [showMap, setShowMap] = useState(false);
   const [showPeople, setShowPeople] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | undefined>(undefined);
-  const [notSureQty, setNotSureQty] = useState(false);
   const [pdfSaved, setPdfSaved] = useState(false);
+  const [openedWhatsApp, setOpenedWhatsApp] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<{
     reference: string;
@@ -152,7 +159,7 @@ export function QuoteDialog({
     emailSubject: string;
     emailBody: string;
   } | null>(null);
-  const [form, setForm] = useState<FormState>({ ...emptyForm, product: product ?? "" });
+  const [form, setForm] = useState<FormState>(emptyForm);
   const [consentContact, setConsentContact] = useState(false);
   const [consentMarketing, setConsentMarketing] = useState(false);
 
@@ -165,22 +172,23 @@ export function QuoteDialog({
       returnFocusRef.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
       // Restore an unsent draft (survives refresh / lost connection), then apply any prefill.
-      let draft: Partial<FormState> & { idem?: string } = {};
+      let draft: Record<string, unknown> = {};
       try {
-        draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "{}");
+        draft = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "{}") ?? {};
       } catch {
         /* ignore */
       }
-      const { idem, ...draftFields } = draft;
-      idemKeyRef.current = idem ?? crypto.randomUUID();
+      const { idem, items: _i, product: _p, quantity: _q, unit: _u, ...draftFields } = draft;
+      idemKeyRef.current = typeof idem === "string" ? idem : crypto.randomUUID();
+      const { quantity, unit, ...otherPrefill } = prefill ?? {};
       const definedPrefill = Object.fromEntries(
-        Object.entries(prefill ?? {}).filter(([, v]) => typeof v === "string" && v.trim() !== ""),
+        Object.entries(otherPrefill).filter(([, v]) => typeof v === "string" && v.trim() !== ""),
       ) as Partial<FormState>;
       const next: FormState = {
         ...form,
-        ...draftFields,
+        ...(draftFields as Partial<FormState>),
         ...definedPrefill,
-        product: product ?? draftFields.product ?? form.product,
+        items: addToItems(itemsFromDraft(draft), { product, quantity, unit }),
         website: "",
       };
       setForm(next);
@@ -266,18 +274,45 @@ export function QuoteDialog({
   closeRef.current = () => {
     if (sending) return;
     if (result) {
-      setResult(null);
-      setPdfSaved(false);
+      resetReceipt();
     }
     onClose();
   };
 
   const startedRef = useRef(false);
-  const set = (k: keyof FormState) => (e: { target: { value: string } }) => {
-    if (!startedRef.current) {
-      startedRef.current = true;
-      track("quote_form_started", { source_page: sourcePage ?? "unknown" });
-    }
+  const markStarted = () => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    track("quote_form_started", { source_page: sourcePage ?? "unknown" });
+  };
+  const changeItems = (change: (items: QuoteItem[]) => QuoteItem[]) => {
+    markStarted();
+    setForm((f) => ({ ...f, items: change(f.items) }));
+    setErrors((p) => ({ ...p, product: undefined, quantity: undefined }));
+  };
+  const setItem = (index: number, patch: Partial<QuoteItem>) =>
+    changeItems((items) => items.map((it, i) => (i === index ? { ...it, ...patch } : it)));
+  const focusProduct = (index: number) =>
+    setTimeout(
+      () =>
+        dialogRef.current
+          ?.querySelector<HTMLElement>(index === 0 ? "#qd-product" : `#qd-product-${index}`)
+          ?.focus(),
+      30,
+    );
+  const addItem = () => {
+    focusProduct(form.items.length);
+    changeItems((items) => [...items, emptyItem()]);
+  };
+  const removeItem = (index: number) => {
+    focusProduct(Math.max(0, index - 1));
+    changeItems((items) => items.filter((_, i) => i !== index));
+  };
+  const badQuantity = (index: number) =>
+    !!errors.quantity && !validQuantity(form.items[index]?.quantity ?? "");
+
+  const set = (k: Exclude<keyof FormState, "items">) => (e: { target: { value: string } }) => {
+    markStarted();
     setForm((f) => ({ ...f, [k]: e.target.value }));
     setErrors((p) => ({ ...p, [k]: undefined }));
   };
@@ -308,6 +343,7 @@ export function QuoteDialog({
     e.preventDefault();
     if (sending) return;
 
+    const wanted = itemsToFields(form.items);
     const tok = tokenRef.current;
     const tokenFresh = tok && Date.now() - tok.issuedAt < TOKEN_MAX_AGE_MS;
     const payload: QuoteInput = {
@@ -317,10 +353,7 @@ export function QuoteDialog({
       phone: form.phone,
       email: form.email,
       preferredContact: form.preferredContact,
-      product: form.product,
-      quantity: notSureQty ? "" : form.quantity,
-      unit: form.unit,
-      notSureQuantity: notSureQty,
+      ...wanted,
       deliveryMode: form.deliveryMode,
       siteAccess: form.siteAccess as QuoteInput["siteAccess"],
       offloading: form.offloading as QuoteInput["offloading"],
@@ -331,7 +364,8 @@ export function QuoteDialog({
       sourcePage: sourcePage ?? "unknown",
       attribution: getAttribution({
         page: sourcePage ?? window.location.pathname,
-        product: form.product,
+        // Attribution keeps a short label; the full list is in the request itself.
+        product: wanted.product.slice(0, 120),
         cta: "quote_dialog",
       }),
       consentContact: consentContact as true,
@@ -341,9 +375,10 @@ export function QuoteDialog({
     };
 
     const parsed = quoteSchema.safeParse(payload);
-    if (!parsed.success) {
-      const next: Errors = {};
-      for (const issue of parsed.error.issues) {
+    const quantitiesOk = form.items.every((i) => validQuantity(i.quantity));
+    if (!parsed.success || !quantitiesOk) {
+      const next: Errors = quantitiesOk ? {} : { quantity: "Use numbers only, for example 500" };
+      for (const issue of parsed.error?.issues ?? []) {
         const key = issue.path[0] as keyof QuoteInput;
         if (!next[key]) next[key] = issue.message;
       }
@@ -367,6 +402,7 @@ export function QuoteDialog({
         toast.error(res.message);
         return;
       }
+      toast.dismiss();
       setResult(res);
       try {
         localStorage.removeItem(DRAFT_KEY);
@@ -377,7 +413,8 @@ export function QuoteDialog({
       try {
         track("quote_form_submitted", {
           source_page: sourcePage ?? "unknown",
-          product: form.product,
+          product: wanted.product.slice(0, 120),
+          product_count: form.items.filter((i) => i.product).length,
           contact_method: form.preferredContact,
           has_coordinates: !!coords,
           delivery_mode: form.deliveryMode,
@@ -386,7 +423,6 @@ export function QuoteDialog({
       } catch {
         /* receipt remains successful if an analytics provider fails */
       }
-      void savePdf(res.reference);
       setTimeout(
         () => dialogRef.current?.querySelector<HTMLElement>("#quote-dialog-title")?.focus(),
         30,
@@ -394,7 +430,7 @@ export function QuoteDialog({
     } catch {
       // Draft + idempotency key are kept, so retrying never creates a duplicate.
       setSubmitError(
-        "We couldn't send your request. Your details are saved on this screen. Tap \u201cSend my request\u201d to try again, or message us on WhatsApp.",
+        "We couldn't send your request. Your details are saved on this screen. Tap \u201cSave and continue\u201d to try again, or message us on WhatsApp.",
       );
       toast.error("We couldn't send your request right now. Please try again.");
     } finally {
@@ -405,18 +441,15 @@ export function QuoteDialog({
   /** Builds and downloads the quotation PDF for a saved reference. */
   async function savePdf(reference: string) {
     try {
+      const wanted = itemsToFields(form.items);
       const link = mapsLinkFor(coords?.lat ?? null, coords?.lng ?? null, form.locationText);
       await downloadQuotationPdf({
         reference,
         fullName: form.fullName,
         phone: form.phone,
         ...(form.email ? { email: form.email } : {}),
-        product: form.product,
-        ...(notSureQty
-          ? {}
-          : form.quantity
-            ? { quantityLabel: `${form.quantity} ${form.unit}` }
-            : {}),
+        product: wanted.product,
+        ...(wanted.quantity ? { quantityLabel: `${wanted.quantity} ${wanted.unit}` } : {}),
         locationText: form.locationText,
         ...(link ? { mapsLink: link } : {}),
         ...(form.timeframe ? { timeframe: form.timeframe } : {}),
@@ -429,10 +462,17 @@ export function QuoteDialog({
     }
   }
 
-  /** Closes the success screen (the visitor stays on the page they were on). */
-  function finish() {
+  /** Clears a finished request, so the next one starts with an empty list. */
+  function resetReceipt() {
     setResult(null);
     setPdfSaved(false);
+    setOpenedWhatsApp(false);
+    setForm((f) => ({ ...f, items: [emptyItem()], notes: "" }));
+  }
+
+  /** Closes the success screen (the visitor stays on the page they were on). */
+  function finish() {
+    resetReceipt();
     onClose();
   }
 
@@ -444,7 +484,7 @@ export function QuoteDialog({
 
   if (!open) return null;
 
-  const pdfNote = result
+  const pdfNote = result && pdfSaved
     ? `\n\nA PDF copy of this request (${quotationFileName(result.reference)}) has been downloaded on my device. I will attach it here.`
     : "";
   const waHrefFor = (number: string) =>
@@ -459,8 +499,6 @@ export function QuoteDialog({
 
   const describedBy = (id: string, hasError: boolean, hint?: string) =>
     [hint, hasError ? `${id}-err` : undefined].filter(Boolean).join(" ") || undefined;
-
-  const productInList = !form.product || productOptions.includes(form.product);
 
   return (
     <div
@@ -481,11 +519,11 @@ export function QuoteDialog({
         <div className="flex items-start justify-between gap-4">
           {result ? (
             <div className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-success text-white">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-success text-white">
                 <Check className="size-5" aria-hidden="true" />
               </span>
               <h2 id="quote-dialog-title" tabIndex={-1} className="display-3 outline-none">
-                Request received
+                {openedWhatsApp ? "Did it send?" : "Saved. Now send it to sales"}
               </h2>
             </div>
           ) : (
@@ -510,7 +548,9 @@ export function QuoteDialog({
               className="mt-4 text-[15px] text-muted-foreground"
               role="status"
             >
-              Thank you. {quoteReceiptMessage(result.syncStatus)}
+              {openedWhatsApp
+                ? "We opened WhatsApp with your request filled in. Press send there and our sales team will reply. If it didn't open, call us or send it by email."
+                : quoteReceiptMessage(result.syncStatus)}
             </p>
             <p className="mt-4 rounded-md border border-hairline bg-background px-4 py-3 text-[15px]">
               Reference: <strong className="font-mono tnum">{result.reference}</strong>
@@ -525,12 +565,12 @@ export function QuoteDialog({
               rel="noreferrer"
               onClick={() => {
                 track("whatsapp_sales_clicked", { stage: "success", rep: "Sales line" });
-                finish();
+                setOpenedWhatsApp(true);
               }}
               className="wa-btn mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-semibold"
             >
               <WhatsAppIcon />
-              Send to sales on WhatsApp
+              {openedWhatsApp ? "Open WhatsApp again" : "Send to sales on WhatsApp"}
             </a>
             <p className="mt-2 text-center text-[13px] text-muted-foreground tnum">
               Opens WhatsApp to {site.whatsappDisplay} with your request filled in. You press send.
@@ -545,8 +585,7 @@ export function QuoteDialog({
               {pdfSaved ? "Download the PDF copy again" : "Download a PDF copy"}
             </button>
             <p className="mt-2 text-[13px] text-muted-foreground">
-              Attach the PDF to your WhatsApp or email message so our team has every detail in
-              writing.
+              Optional. Your WhatsApp message already has every detail.
             </p>
 
             <div className="mt-6 border-t border-hairline pt-4">
@@ -572,7 +611,7 @@ export function QuoteDialog({
                       rel="noreferrer"
                       onClick={() => {
                         track("whatsapp_sales_clicked", { stage: "success", rep: rep.name });
-                        finish();
+                        setOpenedWhatsApp(true);
                       }}
                       className="flex min-h-12 items-center justify-between gap-3 rounded-md border border-input bg-background px-4 py-2 text-[15px] transition-colors hover:bg-concrete"
                     >
@@ -595,7 +634,6 @@ export function QuoteDialog({
                 href={mailHref}
                 onClick={() => {
                   track("email_sales_clicked", { stage: "success" });
-                  finish();
                 }}
                 className={secondaryBtn}
               >
@@ -625,6 +663,106 @@ export function QuoteDialog({
             </p>
 
             <div className="mt-6 grid gap-5 sm:grid-cols-2">
+              <fieldset className="sm:col-span-2">
+                <legend className={labelCls}>
+                  What do you need? <span aria-hidden="true">*</span>
+                </legend>
+                <ul className="grid gap-3">
+                  {form.items.map((item, i) => (
+                    <li key={i} className="rounded-md border border-hairline p-3">
+                      <div className="flex gap-2">
+                        <select
+                          id={i === 0 ? "qd-product" : `qd-product-${i}`}
+                          aria-label={`Product ${i + 1}`}
+                          required={i === 0}
+                          className={`${field} min-w-0 flex-1 ${i === 0 && errors.product ? errCls : ""}`}
+                          value={item.product}
+                          onChange={(e) => {
+                            const chosen = e.target.value;
+                            setItem(i, { product: chosen, unit: defaultUnitFor(chosen), picked: true });
+                          }}
+                          aria-invalid={i === 0 && !!errors.product}
+                          aria-describedby={i === 0 ? describedBy("qd-product", !!errors.product) : undefined}
+                        >
+                          <option value="">Choose a product</option>
+                          {item.product && !knownProducts.has(item.product) && (
+                            <option value={item.product}>{item.product}</option>
+                          )}
+                          {categories.map((c) => (
+                            <optgroup key={c.slug} label={c.name}>
+                              <option value={c.name}>{c.products.length ? `${c.name} (any)` : c.name}</option>
+                              {c.products
+                                .filter((p) => p.name !== c.name)
+                                .map((p) => (
+                                  <option key={p.slug} value={p.name}>
+                                    {p.name}
+                                  </option>
+                                ))}
+                            </optgroup>
+                          ))}
+                          <option value={READY_MIX}>{READY_MIX}</option>
+                          <option value="Other">Other</option>
+                        </select>
+                        {form.items.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeItem(i)}
+                            aria-label={`Remove ${item.product || `product ${i + 1}`}`}
+                            className="inline-flex size-12 shrink-0 items-center justify-center rounded-md border border-input transition-colors hover:bg-concrete"
+                          >
+                            <Trash2 className="size-5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_10.5rem] gap-2">
+                        <input
+                          id={i === 0 ? "qd-qty" : `qd-qty-${i}`}
+                          aria-label={`Quantity of ${item.product || `product ${i + 1}`}`}
+                          inputMode="decimal"
+                          autoComplete="off"
+                          placeholder="Quantity"
+                          className={`${field} tnum ${badQuantity(i) ? errCls : ""}`}
+                          value={item.quantity}
+                          onChange={(e) => setItem(i, { quantity: e.target.value })}
+                          aria-invalid={badQuantity(i)}
+                          aria-describedby={describedBy("qd-qty", badQuantity(i), "qd-qty-hint")}
+                        />
+                        <select
+                          aria-label={`Unit for ${item.product || `product ${i + 1}`}`}
+                          className={field}
+                          value={item.unit}
+                          onChange={(e) => setItem(i, { unit: e.target.value })}
+                        >
+                          {quantityUnits.map((u) => (
+                            <option key={u} value={u}>
+                              {u}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {errors.product && (
+                  <p id="qd-product-err" className={errTextCls}>
+                    {errors.product}
+                  </p>
+                )}
+                {errors.quantity && (
+                  <p id="qd-qty-err" className={errTextCls}>
+                    {errors.quantity}
+                  </p>
+                )}
+                <p id="qd-qty-hint" className={hintCls}>
+                  Not sure of the quantity? Leave it blank and we'll help you work it out.
+                </p>
+                {form.items.length < MAX_QUOTE_ITEMS && (
+                  <button type="button" onClick={addItem} className={`${secondaryBtn} mt-3 w-full sm:w-auto`}>
+                    <Plus className="size-5" aria-hidden="true" /> Add another product
+                  </button>
+                )}
+              </fieldset>
+
               <div>
                 <label className={labelCls} htmlFor="qd-name">
                   Your name <span aria-hidden="true">*</span>
@@ -667,34 +805,6 @@ export function QuoteDialog({
                 {errors.phone && (
                   <p id="qd-phone-err" className={errTextCls}>
                     {errors.phone}
-                  </p>
-                )}
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className={labelCls} htmlFor="qd-product">
-                  Product <span aria-hidden="true">*</span>
-                </label>
-                <select
-                  id="qd-product"
-                  required
-                  className={`${field} ${errors.product ? errCls : ""}`}
-                  value={form.product}
-                  onChange={set("product")}
-                  aria-invalid={!!errors.product}
-                  aria-describedby={describedBy("qd-product", !!errors.product)}
-                >
-                  <option value="">Choose a product</option>
-                  {!productInList && <option value={form.product}>{form.product}</option>}
-                  {productOptions.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-                {errors.product && (
-                  <p id="qd-product-err" className={errTextCls}>
-                    {errors.product}
                   </p>
                 )}
               </div>
@@ -746,52 +856,6 @@ export function QuoteDialog({
                 hidden={!showDetails}
                 className="grid gap-5 pb-6 pt-2 sm:grid-cols-2"
               >
-                <div className="sm:col-span-2">
-                  <label className={labelCls} htmlFor="qd-qty">
-                    Quantity
-                  </label>
-                  <div className="flex gap-2">
-                    <input
-                      id="qd-qty"
-                      inputMode="decimal"
-                      placeholder="e.g. 500"
-                      disabled={notSureQty}
-                      className={`${field} min-w-0 flex-1 tnum ${errors.quantity ? errCls : ""}`}
-                      value={form.quantity}
-                      onChange={set("quantity")}
-                      aria-invalid={!!errors.quantity}
-                      aria-describedby={describedBy("qd-qty", !!errors.quantity)}
-                    />
-                    <select
-                      aria-label="Quantity unit"
-                      disabled={notSureQty}
-                      className={`${field} w-40 shrink-0 sm:w-44`}
-                      value={form.unit}
-                      onChange={set("unit")}
-                    >
-                      {quantityUnits.map((u) => (
-                        <option key={u} value={u}>
-                          {u}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <label className="mt-2 flex min-h-11 items-center gap-2.5 text-[15px] text-muted-foreground">
-                    <input
-                      type="checkbox"
-                      className="size-5 accent-[var(--ink)]"
-                      checked={notSureQty}
-                      onChange={(e) => setNotSureQty(e.target.checked)}
-                    />
-                    I'm not sure yet
-                  </label>
-                  {errors.quantity && (
-                    <p id="qd-qty-err" className={errTextCls}>
-                      {errors.quantity}
-                    </p>
-                  )}
-                </div>
-
                 <fieldset className="sm:col-span-2">
                   <legend className={labelCls}>Delivery or collection</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -1058,11 +1122,10 @@ export function QuoteDialog({
               className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-md bg-accent px-6 text-[16px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
             >
               {sending && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
-              {sending ? "Sending…" : "Send my request"}
+              {sending ? "Saving…" : "Save and continue"}
             </button>
             <p className="mt-3 text-center text-[13px] text-muted-foreground">
-              We save your request with a reference number. Next, send it to our sales team on
-              WhatsApp or by email.
+              You get a reference number, then send the request to sales on WhatsApp or by email.
             </p>
           </form>
         )}
