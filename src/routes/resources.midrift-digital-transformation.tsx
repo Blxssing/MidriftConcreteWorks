@@ -81,7 +81,7 @@ function CaseStudyPage() {
         <SectionHead
           eyebrow="01 — The challenge"
           title="A digital presence that carries the whole business"
-          lead="Midrift manufactures a wide precast range and supplies projects across Kenya. The site had to present precast products, manufacturing capability, completed projects, bulk supply, delivery and construction solutions in one place — and turn interest into a written quote enquiry."
+          lead="Midrift makes a wide range of precast products in its own Nakuru yard and supplies construction projects from there. The site had to present precast products, manufacturing capability, completed projects, bulk supply, delivery and construction solutions in one place — and turn interest into a written quote enquiry."
         />
       </Section>
 
