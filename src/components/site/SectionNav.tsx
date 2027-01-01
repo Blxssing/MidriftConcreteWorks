@@ -32,8 +32,15 @@ export function SectionNav({ items, className }: { items: SectionNavItem[]; clas
 
   // Keep the active pill in view on mobile.
   useEffect(() => {
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-id="${active}"]`);
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    const list = listRef.current;
+    const el = list?.querySelector<HTMLElement>(`[data-id="${active}"]`);
+    if (!list || !el) return;
+    // Move the menu row only. scrollIntoView also moved the page, so phones opened partway down.
+    const offset = el.getBoundingClientRect().left - list.getBoundingClientRect().left;
+    list.scrollTo({
+      left: list.scrollLeft + offset - (list.clientWidth - el.clientWidth) / 2,
+      behavior: "smooth",
+    });
   }, [active]);
 
   const go = (id: string) => (e: React.MouseEvent) => {

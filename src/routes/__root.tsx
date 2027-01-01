@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import ScrollHint from "@/components/ScrollHint";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site/SiteHeader";
@@ -199,6 +200,7 @@ function RootComponent() {
           <main className="flex-1">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            <ScrollHint />
           </main>
           <SiteFooter />
           <div className="h-24 print:hidden" aria-hidden />
