@@ -1,5 +1,4 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
 import {
   X,
@@ -7,7 +6,6 @@ import {
   MapPin,
   LocateFixed,
   Check,
-  Loader2,
   Phone,
   FileDown,
   ChevronDown,
@@ -19,8 +17,6 @@ import { categories } from "@/data/products";
 import { site, salesTeam } from "@/data/site";
 import { track } from "@/lib/analytics";
 import { downloadQuotationPdf, quotationFileName } from "@/lib/quote-pdf";
-import { submitQuoteRequest } from "@/lib/quotes.functions";
-import { getReatechFormToken } from "@/lib/reatech/contact.functions";
 import { captureFirstTouch, getAttribution } from "@/lib/attribution";
 import {
   quoteSchema,
@@ -29,8 +25,10 @@ import {
   mapsLinkFor,
   siteAccessOptions,
   offloadingOptions,
-  TOKEN_MAX_AGE_MS,
-  quoteReceiptMessage,
+  buildEmailBody,
+  buildEmailSubject,
+  buildWhatsAppMessage,
+  deliveryModeLabels,
   MAX_QUOTE_ITEMS,
   addToItems,
   defaultUnitFor,
@@ -136,14 +134,9 @@ export function QuoteDialog({
   prefill?: QuotePrefill | undefined;
   onClose: () => void;
 }) {
-  const submit = useServerFn(submitQuoteRequest);
-  const fetchToken = useServerFn(getReatechFormToken);
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
-  const idemKeyRef = useRef<string | null>(null);
-  const tokenRef = useRef<{ token: string; issuedAt: number } | null>(null);
-  const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [showDetails, setShowDetails] = useState(false);
   const [showMap, setShowMap] = useState(false);
@@ -151,10 +144,8 @@ export function QuoteDialog({
   const [coords, setCoords] = useState<{ lat: number; lng: number } | undefined>(undefined);
   const [pdfSaved, setPdfSaved] = useState(false);
   const [openedWhatsApp, setOpenedWhatsApp] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<{
     reference: string;
-    syncStatus: string;
     whatsappMessage: string;
     emailSubject: string;
     emailBody: string;
@@ -178,8 +169,7 @@ export function QuoteDialog({
       } catch {
         /* ignore */
       }
-      const { idem, items: _i, product: _p, quantity: _q, unit: _u, ...draftFields } = draft;
-      idemKeyRef.current = typeof idem === "string" ? idem : crypto.randomUUID();
+      const { idem: _idem, items: _i, product: _p, quantity: _q, unit: _u, ...draftFields } = draft;
       const { quantity, unit, ...otherPrefill } = prefill ?? {};
       const definedPrefill = Object.fromEntries(
         Object.entries(otherPrefill).filter(([, v]) => typeof v === "string" && v.trim() !== ""),
@@ -194,16 +184,7 @@ export function QuoteDialog({
       setForm(next);
       // Show the optional section straight away if it already holds answers.
       setShowDetails(hasOptionalValues(next));
-      setSubmitError(null);
       setShowPeople(false);
-      tokenRef.current = null;
-      void fetchToken()
-        .then((t) => {
-          if (t.status === "ok") tokenRef.current = { token: t.token, issuedAt: t.issuedAt };
-        })
-        .catch(() => {
-          /* token is optional — the lead is still saved */
-        });
       track("quote_form_opened", {
         source_page: sourcePage ?? "unknown",
         product: product ?? "none",
@@ -220,7 +201,7 @@ export function QuoteDialog({
     if (!open || result) return;
     try {
       const { website: _w, ...rest } = form;
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...rest, idem: idemKeyRef.current }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(rest));
     } catch {
       /* ignore */
     }
@@ -272,7 +253,6 @@ export function QuoteDialog({
   // Close from anywhere (Escape, backdrop, Close button): a finished request is cleared.
   const closeRef = useRef<() => void>(onClose);
   closeRef.current = () => {
-    if (sending) return;
     if (result) {
       resetReceipt();
     }
@@ -339,15 +319,13 @@ export function QuoteDialog({
     );
   }
 
-  async function onSubmit(e: React.FormEvent) {
+  /** Nothing is saved or sent from here: the request becomes a WhatsApp draft the customer sends. */
+  function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (sending) return;
+    if (form.website) return; // honeypot
 
     const wanted = itemsToFields(form.items);
-    const tok = tokenRef.current;
-    const tokenFresh = tok && Date.now() - tok.issuedAt < TOKEN_MAX_AGE_MS;
     const payload: QuoteInput = {
-      ...(idemKeyRef.current ? { idempotencyKey: idemKeyRef.current } : {}),
       fullName: form.fullName,
       company: form.company,
       phone: form.phone,
@@ -361,17 +339,8 @@ export function QuoteDialog({
       ...(coords ? { lat: coords.lat, lng: coords.lng } : {}),
       timeframe: form.timeframe,
       notes: form.notes,
-      sourcePage: sourcePage ?? "unknown",
-      attribution: getAttribution({
-        page: sourcePage ?? window.location.pathname,
-        // Attribution keeps a short label; the full list is in the request itself.
-        product: wanted.product.slice(0, 120),
-        cta: "quote_dialog",
-      }),
       consentContact: consentContact as true,
       consentMarketing,
-      ...(tok && tokenFresh ? { formToken: tok.token, tokenIssuedAt: tok.issuedAt } : {}),
-      website: form.website,
     };
 
     const parsed = quoteSchema.safeParse(payload);
@@ -393,49 +362,67 @@ export function QuoteDialog({
       return;
     }
 
-    setSending(true);
-    setSubmitError(null);
+    const d = parsed.data;
+    const mapsLink = mapsLinkFor(coords?.lat ?? null, coords?.lng ?? null, d.locationText);
+    const quantityLabel = d.notSureQuantity
+      ? "Not sure yet"
+      : d.quantity
+        ? `${d.quantity} ${d.unit ?? "pieces"}`.trim()
+        : undefined;
+    // Only a label the customer and sales can both quote back; no record exists behind it.
+    const record = {
+      reference: `MID-${Date.now().toString(36).toUpperCase()}`,
+      fullName: d.fullName,
+      company: d.company || undefined,
+      phone: d.phone,
+      email: d.email || undefined,
+      product: d.product,
+      quantityLabel,
+      locationText: d.locationText,
+      mapsLink,
+      deliveryMode: deliveryModeLabels[d.deliveryMode],
+      siteAccess: d.siteAccess || undefined,
+      offloading: d.offloading || undefined,
+      timeframe: d.timeframe || undefined,
+      notes: d.notes || undefined,
+    };
+    const receipt = {
+      reference: record.reference,
+      whatsappMessage: buildWhatsAppMessage(record),
+      emailSubject: buildEmailSubject(record),
+      emailBody: buildEmailBody(record),
+    };
+
+    // Must run inside the click, before anything async, or phones block the new tab.
+    const url = `https://wa.me/${site.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(receipt.whatsappMessage)}`;
+    const win = window.open(url, "_blank");
+    if (win) win.opener = null;
+
+    toast.dismiss();
+    setResult(receipt);
+    setOpenedWhatsApp(true);
     try {
-      const res = await submit({ data: payload });
-      if (!res.ok) {
-        setSubmitError(`${res.message} Support reference: ${res.diagnosticId}`);
-        toast.error(res.message);
-        return;
-      }
-      toast.dismiss();
-      setResult(res);
-      try {
-        localStorage.removeItem(DRAFT_KEY);
-      } catch {
-        /* ignore */
-      }
-      // Optional analytics must not put a saved quote into the failure path.
-      try {
-        track("quote_form_submitted", {
-          source_page: sourcePage ?? "unknown",
-          product: wanted.product.slice(0, 120),
-          product_count: form.items.filter((i) => i.product).length,
-          contact_method: form.preferredContact,
-          has_coordinates: !!coords,
-          delivery_mode: form.deliveryMode,
-          timeframe: form.timeframe || "unspecified",
-        });
-      } catch {
-        /* receipt remains successful if an analytics provider fails */
-      }
-      setTimeout(
-        () => dialogRef.current?.querySelector<HTMLElement>("#quote-dialog-title")?.focus(),
-        30,
-      );
+      localStorage.removeItem(DRAFT_KEY);
     } catch {
-      // Draft + idempotency key are kept, so retrying never creates a duplicate.
-      setSubmitError(
-        "We couldn't send your request. Your details are saved on this screen. Tap \u201cSave and continue\u201d to try again, or message us on WhatsApp.",
-      );
-      toast.error("We couldn't send your request right now. Please try again.");
-    } finally {
-      setSending(false);
+      /* ignore */
     }
+    try {
+      track("quote_form_submitted", {
+        source_page: sourcePage ?? "unknown",
+        product: wanted.product.slice(0, 120),
+        product_count: form.items.filter((i) => i.product).length,
+        contact_method: form.preferredContact,
+        has_coordinates: !!coords,
+        delivery_mode: form.deliveryMode,
+        timeframe: form.timeframe || "unspecified",
+      });
+    } catch {
+      /* analytics must not block the request */
+    }
+    setTimeout(
+      () => dialogRef.current?.querySelector<HTMLElement>("#quote-dialog-title")?.focus(),
+      30,
+    );
   }
 
   /** Builds and downloads the quotation PDF for a saved reference. */
@@ -523,7 +510,7 @@ export function QuoteDialog({
                 <Check className="size-5" aria-hidden="true" />
               </span>
               <h2 id="quote-dialog-title" tabIndex={-1} className="display-3 outline-none">
-                {openedWhatsApp ? "Did it send?" : "Saved. Now send it to sales"}
+                Did it send?
               </h2>
             </div>
           ) : (
@@ -548,9 +535,8 @@ export function QuoteDialog({
               className="mt-4 text-[15px] text-muted-foreground"
               role="status"
             >
-              {openedWhatsApp
-                ? "We opened WhatsApp with your request filled in. Press send there and our sales team will reply. If it didn't open, call us or send it by email."
-                : quoteReceiptMessage(result.syncStatus)}
+              We opened WhatsApp with your request filled in. Press send there, because nothing reaches us
+              until you do. If it didn't open, use the button below, call us or send it by email.
             </p>
             <p className="mt-4 rounded-lg border border-hairline bg-background px-4 py-3 text-[15px]">
               Reference: <strong className="font-mono tnum">{result.reference}</strong>
@@ -1107,25 +1093,15 @@ export function QuoteDialog({
               onChange={set("website")}
             />
 
-            {submitError && (
-              <p
-                role="alert"
-                className="mt-5 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-[15px] text-destructive"
-              >
-                {submitError}
-              </p>
-            )}
-
             <button
               type="submit"
-              disabled={sending}
-              className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-[16px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+              className="mt-6 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 text-[16px] font-semibold text-accent-foreground transition-[filter,transform] duration-150 hover:brightness-105 active:scale-[0.98]"
             >
-              {sending && <Loader2 className="size-5 animate-spin" aria-hidden="true" />}
-              {sending ? "Saving…" : "Save and continue"}
+              <WhatsAppIcon />
+              Send on WhatsApp
             </button>
             <p className="mt-3 text-center text-[13px] text-muted-foreground">
-              You get a reference number, then send the request to sales on WhatsApp or by email.
+              Opens WhatsApp with your request written out. Nothing is saved on this website.
             </p>
           </form>
         )}
