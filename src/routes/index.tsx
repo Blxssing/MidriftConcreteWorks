@@ -10,6 +10,7 @@ import { solutions } from "@/data/solutions";
 import { projects } from "@/data/projects";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionNav } from "@/components/site/SectionNav";
+import { ProductTour } from "@/components/site/ProductTour";
 import { KineticText } from "@/components/site/KineticText";
 import { ImageMarquee, TextMarquee } from "@/components/site/Marquee";
 import {
@@ -99,6 +100,8 @@ function Home() {
         </Container>
       </section>
 
+      <ProductTour id="products" skipTo="after-tour" />
+
       <SectionNav
         items={[
           { id: "products", label: "Products" },
@@ -110,7 +113,7 @@ function Home() {
         ]}
       />
 
-      <Section className="py-14 md:py-20">
+      <Section id="after-tour" className="scroll-mt-28 py-14 md:py-20">
         <div className="grid items-center gap-8 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]">
           <figure className="media-zoom overflow-hidden rounded-3xl bg-concrete">
             <img
@@ -148,54 +151,6 @@ function Home() {
         className="bg-concrete"
       />
 
-
-      {/* Product categories — asymmetric editorial grid */}
-      <Section id="products" className="scroll-mt-28">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHead
-            eyebrow="Product range"
-            title="Eight product families. One manufacturer."
-            lead="Every unit is produced in our own yard, so quality, quantity and delivery stay under one roof."
-          />
-          <Link
-            to="/products"
-            className="text-[12px] font-bold uppercase tracking-[0.12em] underline-offset-4 hover:underline"
-          >
-            View all products →
-          </Link>
-        </div>
-
-        <div className="mt-14 grid gap-4 md:grid-cols-6">
-          {categories.map((c, i) => (
-            <Reveal key={c.slug} delay={i * 90} className={i < 2 ? "md:col-span-3" : "md:col-span-2"}>
-              <Link
-                to="/products/$category"
-                params={{ category: c.slug }}
-                className="hover-lift group relative flex h-full min-h-[340px] flex-col justify-end overflow-hidden rounded-3xl bg-ink p-8 text-ink-foreground"
-              >
-                {c.image && (
-                  <img
-                    src={c.image}
-                    alt={c.name}
-                    loading="lazy"
-            decoding="async"
-                    className="absolute inset-0 size-full object-cover opacity-45 transition-all duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:opacity-30"
-                  />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
-                <div className="relative">
-                  <span className="font-mono text-xs text-accent">{c.code}</span>
-                  <h3 className="mt-3 font-display text-2xl leading-tight tracking-tight">{c.name}</h3>
-                  <p className="mt-3 max-w-sm text-sm text-ink-foreground/70">{c.intro}</p>
-                  <span className="mt-5 inline-block text-[12px] font-semibold uppercase tracking-[0.12em] text-accent transition-transform duration-500 group-hover:translate-x-1">
-                    Explore range →
-                  </span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
 
       <ImageMarquee
         images={[
