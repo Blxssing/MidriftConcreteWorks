@@ -10,10 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
-- Reatech360 calls live only in `src/lib/reatech/*.server.ts`, pin the verified workspace destination, refuse redirects, and use only documented Web Studio endpoints; keys stay server-side to prevent accidental credential forwarding.
-- Every application Reatech request claims durable database capacity with atomic one-second spacing and fails closed, so parallel worker instances respect the per-key rate limit without in-memory counters.
-- Owner decision (1 Jan 2027): the quote form saves nothing and syncs nothing; it opens a WhatsApp draft the customer sends. `submitQuoteRequest` (database, then Reatech) is kept unused for when saving returns.
-- Staff permissions come from `user_roles` (admin, sales, operations) checked inside server functions; operations views never select customer contact columns.
+- Owner decision (2 Jan 2027): this website has no database, no staff sign-in and no Reatech sync. Do not add or connect one.
+- The quote form saves nothing. It checks the details and opens a WhatsApp draft that the customer sends.
 - All quote entry points open the single shared `QuoteDialog` flow.
-- Offline regressions use `vitest.config.ts` without Start's RPC transform and mock persistence/Reatech, because transformed handlers become deployed RPC stubs; no test may submit to a live service.
-- Quote failures log only correlation IDs, fixed stages and sanitized database codes; optional sync and client analytics must not invalidate a saved receipt, so diagnostics never expose customer data.
+- Offline tests use `vitest.config.ts`; no test may submit to a live service.
