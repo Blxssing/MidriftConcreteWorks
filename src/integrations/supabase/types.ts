@@ -25,6 +25,7 @@ export type Database = {
           provider: string
           quote_request_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           detail?: string | null
@@ -57,7 +58,7 @@ export type Database = {
       }
       quote_requests: {
         Row: {
-          attribution: Json
+          attribution: NonNullable<Json>
           company: string | null
           consent_at: string | null
           consent_contact: boolean
@@ -93,8 +94,9 @@ export type Database = {
           unit: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          attribution?: Json
+          attribution?: NonNullable<Json>
           company?: string | null
           consent_at?: string | null
           consent_contact?: boolean
@@ -131,7 +133,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          attribution?: Json
+          attribution?: NonNullable<Json>
           company?: string | null
           consent_at?: string | null
           consent_contact?: boolean
@@ -174,6 +176,7 @@ export type Database = {
           next_allowed_at: string
           scope: string
         }
+        ComputedFields: never
         Insert: {
           next_allowed_at?: string
           scope: string
@@ -191,6 +194,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -210,7 +214,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_reatech_request: { Args: never; Returns: boolean }
+      claim_reatech_request: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
