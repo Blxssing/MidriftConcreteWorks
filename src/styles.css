@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./components/home/tour.css";
 
 /* The site is light only. This keeps `dark:` classes from following the device setting. */
 @custom-variant dark (&:is(.dark *));
@@ -720,3 +721,15 @@ html[data-intro="seen"] .site-intro {
 
 /* No eyebrow labels above headings (Kev's rule). */
 .eyebrow { display: none !important; }
+
+/* Small nudge on the "Scroll down" hint. */
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-hint-arrow {
+    animation: scroll-hint-nudge 1.2s ease-in-out infinite;
+  }
+}
+@keyframes scroll-hint-nudge {
+  50% {
+    transform: translateY(4px);
+  }
+}

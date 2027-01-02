@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
+import { ScrollHint } from "@/components/site/ScrollHint";
 import { MobileActionBar } from "@/components/site/MobileActionBar";
 import { SiteIntro, INTRO_HEAD_SCRIPT } from "@/components/site/SiteIntro";
 import { QuoteProvider } from "@/components/site/QuoteProvider";
@@ -274,6 +275,7 @@ function RootComponent() {
         </div>
         {/* One floating layer on phone/tablet; body has bottom padding for it (styles.css). */}
         <MobileActionBar />
+        <ScrollHint />
         <Toaster position="top-right" />
       </QuoteProvider>
     </QueryClientProvider>
