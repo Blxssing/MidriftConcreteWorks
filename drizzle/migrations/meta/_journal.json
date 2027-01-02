@@ -29,6 +29,13 @@
       "when": 1792494616753,
       "tag": "0003_reatech_outbound_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798887483505,
+      "tag": "0004_limit_quote_request_updates_to_status",
+      "breakpoints": true
     }
   ]
 }

@@ -56,19 +56,8 @@ export const submitQuoteRequest = createServerFn({ method: "POST" })
         return { ok: false as const, code: "rate_limited", message: "Too many requests. Please contact us directly.", diagnosticId };
       }
 
-      const dupSince = new Date(Date.now() - 3 * 60 * 1000).toISOString();
-      stage = "duplicate_lookup";
-      const { data: existing, error: duplicateError } = await supabaseAdmin
-        .from("quote_requests")
-        .select("id, reference, reatech_sync_status")
-        .eq("phone", data.phone)
-        .eq("product", data.product)
-        .eq("location_text", data.locationText)
-        .gte("created_at", dupSince)
-        .limit(1)
-        .maybeSingle();
-      if (duplicateError) databaseFailure(duplicateError.code);
-      row = existing;
+      // Only a private idempotency key may return a prior receipt. Matching on
+      // submitted contact/project details could expose another visitor's quote.
     }
 
     if (!row) {
