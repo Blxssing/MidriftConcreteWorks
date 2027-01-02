@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TextMarquee } from "@/components/site/Marquee";
 import { HomeHero } from "@/components/home/HomeHero";
 import { CategoryTiles } from "@/components/home/CategoryTiles";
-import { ProductBento } from "@/components/home/ProductBento";
+import { ProductTour } from "@/components/home/ProductTour";
 import { BuildingGuide } from "@/components/home/BuildingGuide";
 import { WhatWeDo } from "@/components/home/WhatWeDo";
 import { HowItWorks } from "@/components/home/HowItWorks";
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/")({
 
 /**
  * Home: copy.md 4.1 content in the inspiration.md 3.5 order.
- * hero → category tiles → product range → what you're building → what we do + quality
+ * hero → category tiles → product tour → what you're building → what we do + quality
  * → how to order → yard & delivery → projects → who we serve, team & Google reviews
  * → FAQ (FAQPage JSON-LD) → final CTA band.
  * No WebGL / 3D on this route; the hero photo is the static LCP image.
@@ -57,7 +57,7 @@ function Home() {
         items={["Cabro", "Concrete blocks", "T-beams", "Culverts", "Ventilation blocks", "Kerbs", "Ready-mix", "Custom precast"]}
         className="mt-10 bg-concrete sm:mt-12"
       />
-      <ProductBento />
+      <ProductTour id="products" skipTo="guide" />
       <BuildingGuide />
       <WhatWeDo />
       <HowItWorks className="border-t border-hairline" />
