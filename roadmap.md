@@ -1,5 +1,7 @@
 # Roadmap — Reatech360 integration
 
+> 2 Jan 2027: the database, staff area and Reatech sync were removed at the owner's request. The entries below are history.
+
 - [x] Investigated CRM Customers integration and native Forms automation; supplied docs/public sources/connections provide no supported contract; 26 offline tests pass; documentation in src/lib/reatech/CRM_READINESS.md; no live writes or publication
 - [ ] BLOCKED (Reatech Customers): vendor must document/enable Forms→Customers automation or official customer search/upsert API, permissions, match/idempotency rules and customer-ID confirmation
 

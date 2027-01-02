@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /auth
-Disallow: /admin
 Disallow: /thank-you
 
 Sitemap: https://midriftconcreteworks.com/sitemap.xml
