@@ -1,14 +1,20 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { useNavigate } from "@tanstack/react-router";
-import { X, MessageCircle, Mail, MapPin, LocateFixed, Check, Loader2, Phone, ArrowLeft } from "lucide-react";
+import { X, MessageCircle, Mail, MapPin, LocateFixed, Check, Phone, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { categories } from "@/data/products";
 import { site } from "@/data/site";
 import { track } from "@/lib/analytics";
-import { submitQuoteRequest } from "@/lib/quotes.functions";
-import { quoteSchema, timeframes, quantityUnits, mapsLinkFor } from "@/lib/quote-shared";
-import type { ContactMethod, QuoteInput } from "@/lib/quote-shared";
+import {
+  quoteSchema,
+  timeframes,
+  quantityUnits,
+  mapsLinkFor,
+  buildWhatsAppMessage,
+  buildEmailSubject,
+  buildEmailBody,
+} from "@/lib/quote-shared";
+import type { ContactMethod, QuoteInput, QuoteRecord } from "@/lib/quote-shared";
 
 const LocationPicker = lazy(() => import("./LocationPicker"));
 
@@ -32,10 +38,8 @@ export function QuoteDialog({
   sourcePage?: string | undefined;
   onClose: () => void;
 }) {
-  const submit = useServerFn(submitQuoteRequest);
   const navigate = useNavigate();
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const [sending, setSending] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [showMap, setShowMap] = useState(false);
   const [coords, setCoords] = useState<{ lat: number; lng: number } | undefined>(undefined);
@@ -107,9 +111,10 @@ export function QuoteDialog({
     );
   }
 
-  async function onSubmit(e: React.FormEvent) {
+  /** Nothing is saved or sent from here: the request becomes a draft the customer sends. */
+  function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (sending) return;
+    if (form.website) return; // honeypot
 
     const payload: QuoteInput = {
       fullName: form.fullName,
@@ -140,13 +145,42 @@ export function QuoteDialog({
       return;
     }
 
-    setSending(true);
-    // Opened synchronously so mobile browsers don't block it; we set the URL
-    // once the lead is saved and the message is generated.
-    const waTab = form.preferredContact === "email" ? null : window.open("", "_blank");
+    const d = parsed.data;
+    const quantityLabel = d.notSureQuantity
+      ? "Not sure yet"
+      : d.quantity
+        ? `${d.quantity} ${d.unit ?? "pieces"}`.trim()
+        : undefined;
+    // Only a label the customer and sales can both quote back; no record exists behind it.
+    const record: QuoteRecord = {
+      reference: `MID-${Date.now().toString(36).toUpperCase()}`,
+      fullName: d.fullName,
+      phone: d.phone,
+      email: d.email || undefined,
+      product: d.product,
+      quantityLabel,
+      locationText: d.locationText,
+      mapsLink: mapsLinkFor(d.lat, d.lng, d.locationText),
+      timeframe: d.timeframe || undefined,
+      notes: d.notes || undefined,
+    };
+    const draft = {
+      reference: record.reference,
+      whatsappMessage: buildWhatsAppMessage(record),
+      emailSubject: buildEmailSubject(record),
+      emailBody: buildEmailBody(record),
+    };
+
+    // Must run inside the click, before anything async, or phones block the new tab.
+    if (form.preferredContact !== "email") {
+      const win = window.open(
+        `https://wa.me/${site.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(draft.whatsappMessage)}`,
+        "_blank",
+      );
+      if (win) win.opener = null;
+    }
+    setResult(draft);
     try {
-      const res = await submit({ data: parsed.data });
-      setResult(res);
       track("quote_form_submitted", {
         source_page: sourcePage ?? "unknown",
         product: form.product,
@@ -154,17 +188,9 @@ export function QuoteDialog({
         has_coordinates: !!coords,
         timeframe: form.timeframe || "unspecified",
       });
-      const url = `https://wa.me/${site.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(res.whatsappMessage)}`;
-      if (form.preferredContact !== "email") {
-        track("whatsapp_sales_clicked", { stage: "auto_submit" });
-        if (waTab) waTab.location.href = url;
-        else window.location.href = url;
-      }
+      if (form.preferredContact !== "email") track("whatsapp_sales_clicked", { stage: "auto_submit" });
     } catch {
-      waTab?.close();
-      toast.error("We couldn't submit your request right now. Please try again.");
-    } finally {
-      setSending(false);
+      /* analytics must not block the request */
     }
   }
 
@@ -222,17 +248,16 @@ export function QuoteDialog({
               <Check className="size-6" aria-hidden="true" />
             </div>
             <h2 id="quote-dialog-title" className="mt-5 font-display text-2xl tracking-tight">
-              Request Received ✓
+              Your request is ready to send
             </h2>
             <p className="mt-3 text-sm text-muted-foreground">
-              Thank you. Your quotation request has been successfully received.
+              Nothing has been sent yet. Send the message on WhatsApp or by email so our sales team gets it.
             </p>
             <p className="mt-4 rounded-2xl border border-hairline bg-background px-4 py-3 font-mono text-sm">
               Reference: <strong>{result.reference}</strong>
             </p>
             <p className="mt-5 text-sm text-muted-foreground">
-              Continue your conversation with our sales team — your message is already written, just review and press
-              send.
+              Your message is already written. Check it, then press send.
             </p>
             <div className="mt-6 flex flex-col gap-3">
               <a
@@ -403,14 +428,12 @@ export function QuoteDialog({
 
             <button
               type="submit"
-              disabled={sending}
-              className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-8 py-4 text-[13px] font-bold uppercase tracking-[0.12em] text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground disabled:opacity-60"
+              className="mt-8 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-8 py-4 text-[13px] font-bold uppercase tracking-[0.12em] text-accent-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground"
             >
-              {sending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
-              {sending ? "Sending…" : "Send Quote"}
+              {form.preferredContact === "email" ? "Write my email" : "Send on WhatsApp"}
             </button>
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              Pressing “Send Quote” saves your request, then you choose to continue on WhatsApp or by email — your message is written for you.
+              We write the message for you, and you press send. Nothing is saved on this website.
             </p>
           </form>
         )}
